@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecureTransfer - Receive</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Header Navigation -->
+    <header class="navbar">
+        <div class="navbar-content">
+            <a href="/" class="logo" style="text-decoration:none;">🔒 SecureTransfer</a>
+            <nav class="nav-links">
+                <a href="/">Home</a>
+                <a href="/send.html">Send</a>
+                <a href="/receive.html" class="active">Receive</a>
+            </nav>
+        </div>
+    </header>
+
+    <div class="container">
+
+        <main class="form-section">
+            <div class="form-container">
+                <h1>Receive Transfer</h1>
+                <p class="subtitle">Enter your 3-character secure code to decrypt and retrieve your data.</p>
+                
+                <form id="receiveForm" class="transfer-form">
+                    <div class="form-group">
+                        <label for="code">Transfer Code</label>
+                        <input type="text" id="code" name="code" placeholder="e.g. ab4" required autocomplete="off">
+                        <span class="hint">Enter the code exactly as provided.</span>
+                    </div>
+                    
+                    <button type="submit" id="submitBtn" class="btn btn-primary btn-large">
+                        Retrieve Data
+                    </button>
+                </form>
+                
+                <div id="errorArea" class="security-info hidden" style="border-color: var(--error); background: rgba(239, 68, 68, 0.1);">
+                    <p style="color: var(--error);"><strong style="color: var(--error);">Error:</strong> <span id="errorText"></span></p>
+                </div>
+                
+                <div id="resultArea" class="content-section hidden">
+                    
+                    <div id="messageContainer" class="message-card hidden">
+                        <h2>Secure Message</h2>
+                        <div class="message-content">
+                            <p id="messageContent" style="white-space: pre-wrap;"></p>
+                        </div>
+                    </div>
+                    
+                    <div id="fileContainer" class="file-card hidden">
+                        <h2>File Attachment</h2>
+                        <div class="file-item">
+                            <div class="file-icon">📄</div>
+                            <div class="file-details">
+                                <div class="file-name" id="fileName"></div>
+                                <div class="file-size" id="fileSize"></div>
+                            </div>
+                            <a id="downloadLink" class="btn btn-secondary" href="#" target="_blank">Download</a>
+                        </div>
+                    </div>
+                    
+                    <div style="margin-top: var(--spacing-lg); text-align: center;">
+                        <a href="/receive.html" class="btn btn-primary">Retrieve another transfer</a>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>&copy; 2026 SecureTransfer. Your privacy is our priority.</p>
+    </footer>
+
+    <script>
+        document.getElementById('receiveForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('submitBtn');
+            const code = document.getElementById('code').value.trim();
+            const resultArea = document.getElementById('resultArea');
+            const errorArea = document.getElementById('errorArea');
+            const errorText = document.getElementById('errorText');
+            
+            btn.disabled = true;
+            btn.innerText = 'Decrypting...';
+            errorArea.classList.add('hidden');
+            resultArea.classList.add('hidden');
+            
+            try {
+                const res = await fetch(`/api/receive/${code}`);
+                const data = await res.json();
+                
+                if (res.ok) {
+                    document.getElementById('receiveForm').classList.add('hidden');
+                    resultArea.classList.remove('hidden');
+                    
+                    const msgContainer = document.getElementById('messageContainer');
+                    if (data.message) {
+                        msgContainer.classList.remove('hidden');
+                        document.getElementById('messageContent').innerText = data.message;
+                    } else {
+                        msgContainer.classList.add('hidden');
+                    }
+                    
+                    const fileContainer = document.getElementById('fileContainer');
+                    if (data.hasFile) {
+                        fileContainer.classList.remove('hidden');
+                        document.getElementById('fileName').innerText = data.fileName;
+                        document.getElementById('fileSize').innerText = data.fileSize;
+                        document.getElementById('downloadLink').href = data.downloadUrl;
+                    } else {
+                        fileContainer.classList.add('hidden');
+                    }
+                } else {
+                    errorText.innerText = data.error || 'Failed to retrieve transfer';
+                    errorArea.classList.remove('hidden');
+                    btn.disabled = false;
+                    btn.innerText = 'Retrieve Data';
+                }
+            } catch (error) {
+                errorText.innerText = 'A network error occurred';
+                errorArea.classList.remove('hidden');
+                btn.disabled = false;
+                btn.innerText = 'Retrieve Data';
+            }
+        });
+    </script>
+</body>
+</html>

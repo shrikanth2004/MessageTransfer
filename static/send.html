@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecureTransfer - Send</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Header Navigation -->
+    <header class="navbar">
+        <div class="navbar-content">
+            <a href="/" class="logo" style="text-decoration:none;">🔒 SecureTransfer</a>
+            <nav class="nav-links">
+                <a href="/">Home</a>
+                <a href="/send.html" class="active">Send</a>
+                <a href="/receive.html">Receive</a>
+            </nav>
+        </div>
+    </header>
+
+    <div class="container">
+
+        <main class="form-section">
+            <div class="form-container">
+                <h1>Send Securely</h1>
+                <p class="subtitle">Your files and messages will be encrypted and self-destruct after 24 hours.</p>
+                
+                <form id="sendForm" class="transfer-form">
+                    <div class="form-group">
+                        <label for="message">Secret Message (optional)</label>
+                        <textarea id="message" name="message" placeholder="Type your secure message here..."></textarea>
+                        <span class="hint">This message will be encrypted before sending.</span>
+                    </div>
+                    
+                    <div class="form-group file-upload-wrapper">
+                        <label>File Attachment (max 100MB)</label>
+                        <div class="file-upload-area" id="fileUploadArea">
+                            <span class="file-upload-icon">📄</span>
+                            <p id="fileNameDisplay">Click to browse or drag a file here</p>
+                            <small>Maximum file size: 100MB</small>
+                            <input type="file" id="file" name="file" class="file-input" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer;">
+                        </div>
+                    </div>
+                    
+                    <button type="submit" id="submitBtn" class="btn btn-primary btn-large">
+                        Generate Transfer Code
+                    </button>
+                </form>
+                
+                <div id="resultArea" class="success-section hidden">
+                    <div class="success-badge">Success!</div>
+                    <h3>Transfer Ready</h3>
+                    <p>Share this unique code with the recipient:</p>
+                    
+                    <div class="code-display">
+                        <div class="code-label">Your secure transfer code:</div>
+                        <div class="code-box">
+                            <span class="transfer-code" id="transferCodeDisplay">...</span>
+                        </div>
+                    </div>
+                    
+                    <div class="code-info">
+                        <p><strong>Warning:</strong> This code will expire and data will self-destruct in 24 hours.</p>
+                    </div>
+                    
+                    <div style="margin-top: var(--spacing-md); text-align: center;">
+                        <a href="/send.html" class="btn btn-secondary">Send another transfer</a>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>&copy; 2026 SecureTransfer. Your privacy is our priority.</p>
+    </footer>
+
+    <script>
+        document.getElementById('file').addEventListener('change', function(e) {
+            const fileName = e.target.files[0]?.name;
+            if (fileName) {
+                document.getElementById('fileNameDisplay').innerText = fileName;
+                document.getElementById('fileNameDisplay').style.color = 'var(--primary-dark)';
+            } else {
+                document.getElementById('fileNameDisplay').innerText = 'Click to browse or drag a file here';
+                document.getElementById('fileNameDisplay').style.color = '';
+            }
+        });
+
+        document.getElementById('sendForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('submitBtn');
+            btn.disabled = true;
+            btn.innerText = 'Encrypting & Sending...';
+            
+            const formData = new FormData(e.target);
+            
+            try {
+                const res = await fetch('/api/send', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                if (res.ok) {
+                    const data = await res.json();
+                    document.getElementById('sendForm').classList.add('hidden');
+                    document.getElementById('resultArea').classList.remove('hidden');
+                    document.getElementById('transferCodeDisplay').innerText = data.transferCode;
+                } else {
+                    const err = await res.json();
+                    alert(err.detail || 'An error occurred while sending');
+                    btn.disabled = false;
+                    btn.innerText = 'Generate Transfer Code';
+                }
+            } catch (error) {
+                alert('An error occurred');
+                console.error(error);
+                btn.disabled = false;
+                btn.innerText = 'Generate Transfer Code';
+            }
+        });
+    </script>
+</body>
+</html>
