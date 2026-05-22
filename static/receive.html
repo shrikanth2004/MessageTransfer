@@ -1,134 +1,194 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SecureTransfer - Receive</title>
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SecureTransfer — Receive</title>
+  <meta name="description" content="Enter your secure transfer code to retrieve files and messages.">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <!-- Header Navigation -->
-    <header class="navbar">
-        <div class="navbar-content">
-            <a href="/" class="logo" style="text-decoration:none;">🔒 SecureTransfer</a>
-            <nav class="nav-links">
-                <a href="/">Home</a>
-                <a href="/send.html">Send</a>
-                <a href="/receive.html" class="active">Receive</a>
-            </nav>
-        </div>
-    </header>
 
-    <div class="container">
-
-        <main class="form-section">
-            <div class="form-container">
-                <h1>Receive Transfer</h1>
-                <p class="subtitle">Enter your 3-character secure code to decrypt and retrieve your data.</p>
-                
-                <form id="receiveForm" class="transfer-form">
-                    <div class="form-group">
-                        <label for="code">Transfer Code</label>
-                        <input type="text" id="code" name="code" placeholder="e.g. ab4" required autocomplete="off">
-                        <span class="hint">Enter the code exactly as provided.</span>
-                    </div>
-                    
-                    <button type="submit" id="submitBtn" class="btn btn-primary btn-large">
-                        Retrieve Data
-                    </button>
-                </form>
-                
-                <div id="errorArea" class="security-info hidden" style="border-color: var(--error); background: rgba(239, 68, 68, 0.1);">
-                    <p style="color: var(--error);"><strong style="color: var(--error);">Error:</strong> <span id="errorText"></span></p>
-                </div>
-                
-                <div id="resultArea" class="content-section hidden">
-                    
-                    <div id="messageContainer" class="message-card hidden">
-                        <h2>Secure Message</h2>
-                        <div class="message-content">
-                            <p id="messageContent" style="white-space: pre-wrap;"></p>
-                        </div>
-                    </div>
-                    
-                    <div id="fileContainer" class="file-card hidden">
-                        <h2>File Attachment</h2>
-                        <div class="file-item">
-                            <div class="file-icon">📄</div>
-                            <div class="file-details">
-                                <div class="file-name" id="fileName"></div>
-                                <div class="file-size" id="fileSize"></div>
-                            </div>
-                            <a id="downloadLink" class="btn btn-secondary" href="#" target="_blank">Download</a>
-                        </div>
-                    </div>
-                    
-                    <div style="margin-top: var(--spacing-lg); text-align: center;">
-                        <a href="/receive.html" class="btn btn-primary">Retrieve another transfer</a>
-                    </div>
-                </div>
-            </div>
-        </main>
-
+  <!-- ── Navbar ── -->
+  <header class="navbar">
+    <div class="navbar-content">
+      <a href="/" class="logo" style="text-decoration:none;">🔒 SecureTransfer</a>
+      <div class="nav-controls">
+        <nav class="nav-links">
+          <a href="/">Home</a>
+          <a href="/send.html">Send</a>
+          <a href="/receive.html" class="active">Receive</a>
+        </nav>
+        <button id="themeToggle" aria-label="Toggle dark/light mode" title="Toggle theme">🌙</button>
+        <button id="menuToggle" aria-label="Open menu" aria-expanded="false">
+          <span class="hamburger-line"></span>
+          <span class="hamburger-line"></span>
+          <span class="hamburger-line"></span>
+        </button>
+      </div>
     </div>
+    <nav class="mobile-menu" id="mobileMenu">
+      <a href="/">🏠 Home</a>
+      <a href="/send.html">📤 Send</a>
+      <a href="/receive.html" class="active">📥 Receive</a>
+    </nav>
+  </header>
 
-    <!-- Footer -->
-    <footer class="footer">
-        <p>&copy; 2026 SecureTransfer. Your privacy is our priority.</p>
-    </footer>
+  <div class="container">
+    <main class="form-section">
+      <div class="form-container">
+        <h1>Receive Transfer</h1>
+        <p class="subtitle">Enter your 3-character secure code to decrypt and retrieve your data.</p>
 
-    <script>
-        document.getElementById('receiveForm').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const btn = document.getElementById('submitBtn');
-            const code = document.getElementById('code').value.trim();
-            const resultArea = document.getElementById('resultArea');
-            const errorArea = document.getElementById('errorArea');
-            const errorText = document.getElementById('errorText');
-            
-            btn.disabled = true;
-            btn.innerText = 'Decrypting...';
-            errorArea.classList.add('hidden');
-            resultArea.classList.add('hidden');
-            
-            try {
-                const res = await fetch(`/api/receive/${code}`);
-                const data = await res.json();
-                
-                if (res.ok) {
-                    document.getElementById('receiveForm').classList.add('hidden');
-                    resultArea.classList.remove('hidden');
-                    
-                    const msgContainer = document.getElementById('messageContainer');
-                    if (data.message) {
-                        msgContainer.classList.remove('hidden');
-                        document.getElementById('messageContent').innerText = data.message;
-                    } else {
-                        msgContainer.classList.add('hidden');
-                    }
-                    
-                    const fileContainer = document.getElementById('fileContainer');
-                    if (data.hasFile) {
-                        fileContainer.classList.remove('hidden');
-                        document.getElementById('fileName').innerText = data.fileName;
-                        document.getElementById('fileSize').innerText = data.fileSize;
-                        document.getElementById('downloadLink').href = data.downloadUrl;
-                    } else {
-                        fileContainer.classList.add('hidden');
-                    }
-                } else {
-                    errorText.innerText = data.error || 'Failed to retrieve transfer';
-                    errorArea.classList.remove('hidden');
-                    btn.disabled = false;
-                    btn.innerText = 'Retrieve Data';
-                }
-            } catch (error) {
-                errorText.innerText = 'A network error occurred';
-                errorArea.classList.remove('hidden');
-                btn.disabled = false;
-                btn.innerText = 'Retrieve Data';
+        <form id="receiveForm" class="transfer-form">
+          <div class="form-group">
+            <label for="code">Transfer Code</label>
+            <input
+              type="text"
+              id="code"
+              name="code"
+              placeholder="e.g. ab4"
+              required
+              autocomplete="off"
+              autocorrect="off"
+              autocapitalize="none"
+              spellcheck="false"
+              maxlength="8"
+              style="font-family:monospace;font-size:1.5rem;font-weight:800;letter-spacing:4px;text-align:center;text-transform:lowercase;"
+            >
+            <span class="hint">🔑 Enter the code exactly as provided by the sender.</span>
+          </div>
+
+          <button type="submit" id="submitBtn" class="btn btn-primary btn-large">
+            🔓 Retrieve Transfer
+          </button>
+        </form>
+
+        <!-- Error display -->
+        <div id="errorArea" class="error-block hidden" style="margin-top:var(--sp-md);">
+          <span id="errorText"></span>
+        </div>
+
+        <!-- Result area -->
+        <div id="resultArea" class="content-section hidden">
+
+          <!-- Message card -->
+          <div id="messageContainer" class="message-card hidden">
+            <h2>💬 Secure Message</h2>
+            <div class="message-content">
+              <p id="messageContent" style="white-space:pre-wrap;"></p>
+            </div>
+          </div>
+
+          <!-- File card -->
+          <div id="fileContainer" class="file-card hidden">
+            <h2>📦 File Attachment</h2>
+            <div class="file-item">
+              <div class="file-icon" id="fileIconDisplay">📄</div>
+              <div class="file-details">
+                <div class="file-name" id="fileName"></div>
+                <div class="file-size" id="fileSize"></div>
+                <div id="fileCountDisplay" style="margin-top:4px;"></div>
+              </div>
+              <a id="downloadLink" class="btn btn-secondary" href="#" target="_blank" style="flex-shrink:0;">
+                ⬇️ Download
+              </a>
+            </div>
+          </div>
+
+          <div style="margin-top:var(--sp-lg);text-align:center;">
+            <a href="/receive.html" class="btn btn-primary">🔄 Retrieve Another Transfer</a>
+          </div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <footer class="footer">
+    <p>&copy; 2026 SecureTransfer. Your privacy is our priority.</p>
+  </footer>
+
+  <script src="theme.js"></script>
+  <script>
+    // Auto-lowercase and strip spaces from code input
+    const codeInput = document.getElementById('code');
+    codeInput.addEventListener('input', () => {
+      const cursor = codeInput.selectionStart;
+      codeInput.value = codeInput.value.toLowerCase().replace(/\s/g, '');
+      codeInput.setSelectionRange(cursor, cursor);
+    });
+
+    document.getElementById('receiveForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn        = document.getElementById('submitBtn');
+      const code       = codeInput.value.trim();
+      const resultArea = document.getElementById('resultArea');
+      const errorArea  = document.getElementById('errorArea');
+      const errorText  = document.getElementById('errorText');
+
+      btn.disabled = true;
+      btn.textContent = '⏳ Decrypting...';
+      errorArea.classList.add('hidden');
+      resultArea.classList.add('hidden');
+
+      try {
+        const res  = await fetch(`/api/receive/${code}`);
+        const data = await res.json();
+
+        if (res.ok) {
+          document.getElementById('receiveForm').classList.add('hidden');
+          resultArea.classList.remove('hidden');
+
+          // Message
+          const msgContainer = document.getElementById('messageContainer');
+          if (data.message) {
+            msgContainer.classList.remove('hidden');
+            document.getElementById('messageContent').textContent = data.message;
+          } else {
+            msgContainer.classList.add('hidden');
+          }
+
+          // File
+          const fileContainer = document.getElementById('fileContainer');
+          if (data.hasFile) {
+            fileContainer.classList.remove('hidden');
+
+            // Show zip icon for multi-file bundles
+            const isZip = data.fileName && data.fileName.endsWith('.zip');
+            document.getElementById('fileIconDisplay').textContent = isZip ? '🗜️' : '📄';
+            document.getElementById('fileName').textContent = data.fileName || 'File';
+            document.getElementById('fileSize').textContent = data.fileSize || '';
+            document.getElementById('downloadLink').href = data.downloadUrl;
+
+            // File count badge
+            const countEl = document.getElementById('fileCountDisplay');
+            if (data.fileCount && data.fileCount > 1) {
+              countEl.innerHTML = `<span class="file-count-badge">📦 ${data.fileCount} files bundled</span>`;
+            } else {
+              countEl.innerHTML = '';
             }
-        });
-    </script>
+          } else {
+            fileContainer.classList.add('hidden');
+          }
+        } else {
+          const msg = data.error === 'Code expired'
+            ? '⏰ This transfer code has expired and the data has been deleted.'
+            : data.error === 'Invalid code'
+            ? '❌ Transfer code not found. Please check the code and try again.'
+            : (data.error || 'Failed to retrieve transfer.');
+          errorText.textContent = msg;
+          errorArea.classList.remove('hidden');
+          btn.disabled = false;
+          btn.textContent = '🔓 Retrieve Transfer';
+        }
+      } catch (error) {
+        errorText.textContent = '🌐 A network error occurred. Please check your connection.';
+        errorArea.classList.remove('hidden');
+        btn.disabled = false;
+        btn.textContent = '🔓 Retrieve Transfer';
+      }
+    });
+  </script>
 </body>
 </html>

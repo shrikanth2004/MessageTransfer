@@ -1,127 +1,239 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SecureTransfer - Send</title>
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SecureTransfer — Send</title>
+  <meta name="description" content="Send files and messages securely. Upload multiple files, add a message, and get a unique transfer code.">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <!-- Header Navigation -->
-    <header class="navbar">
-        <div class="navbar-content">
-            <a href="/" class="logo" style="text-decoration:none;">🔒 SecureTransfer</a>
-            <nav class="nav-links">
-                <a href="/">Home</a>
-                <a href="/send.html" class="active">Send</a>
-                <a href="/receive.html">Receive</a>
-            </nav>
-        </div>
-    </header>
 
-    <div class="container">
-
-        <main class="form-section">
-            <div class="form-container">
-                <h1>Send Securely</h1>
-                <p class="subtitle">Your files and messages will be encrypted and self-destruct after 24 hours.</p>
-                
-                <form id="sendForm" class="transfer-form">
-                    <div class="form-group">
-                        <label for="message">Secret Message (optional)</label>
-                        <textarea id="message" name="message" placeholder="Type your secure message here..."></textarea>
-                        <span class="hint">This message will be encrypted before sending.</span>
-                    </div>
-                    
-                    <div class="form-group file-upload-wrapper">
-                        <label>File Attachment (max 100MB)</label>
-                        <div class="file-upload-area" id="fileUploadArea">
-                            <span class="file-upload-icon">📄</span>
-                            <p id="fileNameDisplay">Click to browse or drag a file here</p>
-                            <small>Maximum file size: 100MB</small>
-                            <input type="file" id="file" name="file" class="file-input" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer;">
-                        </div>
-                    </div>
-                    
-                    <button type="submit" id="submitBtn" class="btn btn-primary btn-large">
-                        Generate Transfer Code
-                    </button>
-                </form>
-                
-                <div id="resultArea" class="success-section hidden">
-                    <div class="success-badge">Success!</div>
-                    <h3>Transfer Ready</h3>
-                    <p>Share this unique code with the recipient:</p>
-                    
-                    <div class="code-display">
-                        <div class="code-label">Your secure transfer code:</div>
-                        <div class="code-box">
-                            <span class="transfer-code" id="transferCodeDisplay">...</span>
-                        </div>
-                    </div>
-                    
-                    <div class="code-info">
-                        <p><strong>Warning:</strong> This code will expire and data will self-destruct in 24 hours.</p>
-                    </div>
-                    
-                    <div style="margin-top: var(--spacing-md); text-align: center;">
-                        <a href="/send.html" class="btn btn-secondary">Send another transfer</a>
-                    </div>
-                </div>
-            </div>
-        </main>
-
+  <!-- ── Navbar ── -->
+  <header class="navbar">
+    <div class="navbar-content">
+      <a href="/" class="logo" style="text-decoration:none;">🔒 SecureTransfer</a>
+      <div class="nav-controls">
+        <nav class="nav-links">
+          <a href="/">Home</a>
+          <a href="/send.html" class="active">Send</a>
+          <a href="/receive.html">Receive</a>
+        </nav>
+        <button id="themeToggle" aria-label="Toggle dark/light mode" title="Toggle theme">🌙</button>
+        <button id="menuToggle" aria-label="Open menu" aria-expanded="false">
+          <span class="hamburger-line"></span>
+          <span class="hamburger-line"></span>
+          <span class="hamburger-line"></span>
+        </button>
+      </div>
     </div>
+    <nav class="mobile-menu" id="mobileMenu">
+      <a href="/">🏠 Home</a>
+      <a href="/send.html" class="active">📤 Send</a>
+      <a href="/receive.html">📥 Receive</a>
+    </nav>
+  </header>
 
-    <!-- Footer -->
-    <footer class="footer">
-        <p>&copy; 2026 SecureTransfer. Your privacy is our priority.</p>
-    </footer>
+  <div class="container">
+    <main class="form-section">
+      <div class="form-container">
+        <h1>Send Securely</h1>
+        <p class="subtitle">Files and messages auto-expire after 24 hours. Multiple files are bundled into a ZIP.</p>
 
-    <script>
-        document.getElementById('file').addEventListener('change', function(e) {
-            const fileName = e.target.files[0]?.name;
-            if (fileName) {
-                document.getElementById('fileNameDisplay').innerText = fileName;
-                document.getElementById('fileNameDisplay').style.color = 'var(--primary-dark)';
-            } else {
-                document.getElementById('fileNameDisplay').innerText = 'Click to browse or drag a file here';
-                document.getElementById('fileNameDisplay').style.color = '';
-            }
-        });
+        <form id="sendForm" class="transfer-form">
 
-        document.getElementById('sendForm').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const btn = document.getElementById('submitBtn');
-            btn.disabled = true;
-            btn.innerText = 'Encrypting & Sending...';
-            
-            const formData = new FormData(e.target);
-            
-            try {
-                const res = await fetch('/api/send', {
-                    method: 'POST',
-                    body: formData
-                });
-                
-                if (res.ok) {
-                    const data = await res.json();
-                    document.getElementById('sendForm').classList.add('hidden');
-                    document.getElementById('resultArea').classList.remove('hidden');
-                    document.getElementById('transferCodeDisplay').innerText = data.transferCode;
-                } else {
-                    const err = await res.json();
-                    alert(err.detail || 'An error occurred while sending');
-                    btn.disabled = false;
-                    btn.innerText = 'Generate Transfer Code';
-                }
-            } catch (error) {
-                alert('An error occurred');
-                console.error(error);
-                btn.disabled = false;
-                btn.innerText = 'Generate Transfer Code';
-            }
-        });
-    </script>
+          <!-- Message Field -->
+          <div class="form-group">
+            <label for="message">Secret Message <span style="color:var(--text-muted);font-weight:500;">(optional)</span></label>
+            <textarea id="message" name="message" placeholder="Type your secure message here..."></textarea>
+            <span class="hint">💬 Visible only to the recipient.</span>
+          </div>
+
+          <!-- Multi-File Upload -->
+          <div class="form-group file-upload-wrapper">
+            <label>File Attachments <span style="color:var(--text-muted);font-weight:500;">(optional · max 100 MB total)</span></label>
+            <div class="file-upload-area" id="fileUploadArea">
+              <span class="file-upload-icon">📂</span>
+              <p id="fileDropLabel">Click to browse or drag &amp; drop files here</p>
+              <small>Multiple files supported — they'll be zipped automatically</small>
+              <input
+                type="file"
+                id="file"
+                name="files"
+                class="file-input"
+                multiple
+              >
+            </div>
+            <!-- Chip list of selected files -->
+            <div class="file-chip-list" id="fileChipList"></div>
+          </div>
+
+          <!-- Upload Progress Bar -->
+          <div class="progress-bar-wrapper" id="progressWrapper">
+            <div class="progress-bar" id="progressBar"></div>
+          </div>
+
+          <button type="submit" id="submitBtn" class="btn btn-primary btn-large">
+            🔒 Generate Transfer Code
+          </button>
+        </form>
+
+        <!-- ── Success Result ── -->
+        <div id="resultArea" class="success-section hidden">
+          <div class="success-badge">✅ Transfer Ready!</div>
+          <h3 style="font-size:1.4rem;font-weight:800;margin-bottom:var(--sp-xs);color:var(--text-main);">Share this code with the recipient</h3>
+          <p style="color:var(--text-muted);margin-bottom:var(--sp-md);">They'll enter it on the Receive page to access your transfer.</p>
+
+          <div class="code-display">
+            <div class="code-label">Your secure transfer code</div>
+            <div class="code-box">
+              <span class="transfer-code" id="transferCodeDisplay">···</span>
+            </div>
+          </div>
+
+          <div class="code-info" style="margin-bottom:var(--sp-md);">
+            ⚠️ This code expires and the data self-destructs in <strong>24 hours</strong>.
+          </div>
+
+          <div style="text-align:center;">
+            <a href="/send.html" class="btn btn-secondary">📤 Send Another Transfer</a>
+          </div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <footer class="footer">
+    <p>&copy; 2026 SecureTransfer. Your privacy is our priority.</p>
+  </footer>
+
+  <script src="theme.js"></script>
+  <script>
+    // ── File management state ──
+    let selectedFiles = [];
+
+    const fileInput      = document.getElementById('file');
+    const chipList       = document.getElementById('fileChipList');
+    const dropLabel      = document.getElementById('fileDropLabel');
+    const fileUploadArea = document.getElementById('fileUploadArea');
+
+    // Re-build the chip display from selectedFiles array
+    function renderChips() {
+      chipList.innerHTML = '';
+      selectedFiles.forEach((file, i) => {
+        const chip = document.createElement('div');
+        chip.className = 'file-chip';
+        chip.innerHTML = `
+          <span title="${file.name}">📄 ${file.name}</span>
+          <button class="chip-remove" data-index="${i}" title="Remove">&times;</button>
+        `;
+        chipList.appendChild(chip);
+      });
+      // Update drop label
+      if (selectedFiles.length === 0) {
+        dropLabel.textContent = 'Click to browse or drag & drop files here';
+        fileUploadArea.querySelector('.file-upload-icon').textContent = '📂';
+      } else {
+        dropLabel.textContent = `${selectedFiles.length} file${selectedFiles.length > 1 ? 's' : ''} selected`;
+        fileUploadArea.querySelector('.file-upload-icon').textContent = '✅';
+      }
+    }
+
+    // Chip remove button
+    chipList.addEventListener('click', (e) => {
+      const btn = e.target.closest('.chip-remove');
+      if (!btn) return;
+      const idx = parseInt(btn.dataset.index);
+      selectedFiles.splice(idx, 1);
+      renderChips();
+    });
+
+    // File input change
+    fileInput.addEventListener('change', (e) => {
+      const newFiles = Array.from(e.target.files);
+      // Merge, avoid exact duplicates by name+size
+      newFiles.forEach(nf => {
+        const dup = selectedFiles.find(sf => sf.name === nf.name && sf.size === nf.size);
+        if (!dup) selectedFiles.push(nf);
+      });
+      renderChips();
+      // reset input so same file can be re-added after removal
+      fileInput.value = '';
+    });
+
+    // Drag & drop
+    fileUploadArea.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      fileUploadArea.classList.add('drag-over');
+    });
+    fileUploadArea.addEventListener('dragleave', () => {
+      fileUploadArea.classList.remove('drag-over');
+    });
+    fileUploadArea.addEventListener('drop', (e) => {
+      e.preventDefault();
+      fileUploadArea.classList.remove('drag-over');
+      const dropped = Array.from(e.dataTransfer.files);
+      dropped.forEach(nf => {
+        const dup = selectedFiles.find(sf => sf.name === nf.name && sf.size === nf.size);
+        if (!dup) selectedFiles.push(nf);
+      });
+      renderChips();
+    });
+
+    // ── Form submit ──
+    document.getElementById('sendForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn         = document.getElementById('submitBtn');
+      const progressWrap = document.getElementById('progressWrapper');
+      const progressBar  = document.getElementById('progressBar');
+
+      btn.disabled = true;
+      btn.textContent = '⏳ Encrypting & Sending...';
+      progressWrap.classList.add('visible');
+      progressBar.style.width = '0%';
+
+      // Simulate progress (real upload progress requires XHR)
+      let pct = 0;
+      const progInterval = setInterval(() => {
+        pct = Math.min(pct + Math.random() * 15, 85);
+        progressBar.style.width = pct + '%';
+      }, 200);
+
+      const formData = new FormData();
+      const message = document.getElementById('message').value;
+      if (message) formData.append('message', message);
+      selectedFiles.forEach(f => formData.append('files', f));
+
+      try {
+        const res = await fetch('/api/send', { method: 'POST', body: formData });
+        clearInterval(progInterval);
+        progressBar.style.width = '100%';
+
+        if (res.ok) {
+          const data = await res.json();
+          setTimeout(() => {
+            progressWrap.classList.remove('visible');
+            document.getElementById('sendForm').classList.add('hidden');
+            document.getElementById('resultArea').classList.remove('hidden');
+            document.getElementById('transferCodeDisplay').textContent = data.transferCode;
+          }, 400);
+        } else {
+          const err = await res.json();
+          progressWrap.classList.remove('visible');
+          alert(err.detail || 'An error occurred while sending.');
+          btn.disabled = false;
+          btn.textContent = '🔒 Generate Transfer Code';
+        }
+      } catch (error) {
+        clearInterval(progInterval);
+        progressWrap.classList.remove('visible');
+        alert('A network error occurred. Please try again.');
+        console.error(error);
+        btn.disabled = false;
+        btn.textContent = '🔒 Generate Transfer Code';
+      }
+    });
+  </script>
 </body>
 </html>
