@@ -1,68 +1,105 @@
 import os
 import json
-import io
+import urllib.request
+import urllib.parse
+import urllib.error
 from typing import Optional, Dict, Any, Tuple
 from .base import StorageBackend
-
-# vercel_blob is the official community SDK for Vercel Blob Storage
-# pip install vercel_blob
-import vercel_blob
 
 
 class VercelBlobStorage(StorageBackend):
     """
-    Production storage using Vercel Blob Storage via the vercel_blob SDK.
-    Requires BLOB_READ_WRITE_TOKEN environment variable.
+    Production storage using Vercel Blob REST API directly via urllib.
+    No external SDK needed — uses the BLOB_READ_WRITE_TOKEN env var.
 
-    Vercel Serverless Functions have an ephemeral filesystem — this backend
-    persists all data in Vercel Blob so it survives across function invocations.
+    Blob layout (all paths under "st/" prefix):
+        st/{code}/meta.json   → transfer metadata (includes urls of msg & file blobs)
+        st/{code}/msg.txt     → message text (if any)
+        st/{code}/file        → uploaded file bytes (if any)
 
-    File layout in blob store:
-      {code}-metadata.json  →  transfer metadata dict
-      {code}-message.txt    →  plaintext message (if any)
-      {code}-{filename}     →  uploaded file bytes (if any)
+    Put uses addRandomSuffix=0 so the URL is deterministic per store.
+    We discover the store base URL on first put and cache it in the metadata.
     """
 
+    BLOB_API = "https://blob.vercel-storage.com"
+
     def __init__(self):
-        token = os.environ.get("BLOB_READ_WRITE_TOKEN")
-        if not token:
-            print("WARNING: BLOB_READ_WRITE_TOKEN not set! Vercel Blob Storage will fail.")
+        self.token = os.environ.get("BLOB_READ_WRITE_TOKEN", "")
+        if not self.token:
+            print("[BlobStorage] WARNING: BLOB_READ_WRITE_TOKEN is not set!")
 
-    # ── Internal helpers ────────────────────────────────────────────────────
+    # ── Low-level helpers ────────────────────────────────────────────────────
 
-    def _meta_key(self, code: str) -> str:
-        return f"securetransfer/{code}-metadata.json"
-
-    def _msg_key(self, code: str) -> str:
-        return f"securetransfer/{code}-message.txt"
-
-    def _file_key(self, code: str, filename: str) -> str:
-        return f"securetransfer/{code}-{filename}"
-
-    def _put(self, key: str, data: bytes, content_type: str = "application/octet-stream") -> Optional[str]:
-        """Upload bytes to Vercel Blob. Returns the public URL or None on failure."""
+    def _put(self, pathname: str, data: bytes, content_type: str = "application/octet-stream") -> Optional[dict]:
+        """
+        Upload bytes to Vercel Blob.
+        Returns the full response dict (includes 'url', 'pathname') or None.
+        """
+        url = f"{self.BLOB_API}/{urllib.parse.quote(pathname, safe='/')}?addRandomSuffix=0"
+        headers = {
+            "Authorization": f"Bearer {self.token}",
+            "Content-Type": content_type,
+            "x-content-type": content_type,
+        }
+        req = urllib.request.Request(url, data=data, headers=headers, method="PUT")
         try:
-            resp = vercel_blob.put(key, data, {"access": "public", "contentType": content_type})
-            # resp is a dict with 'url' key
-            return resp.get("url")
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                body = resp.read().decode("utf-8")
+                return json.loads(body)
+        except urllib.error.HTTPError as e:
+            body = e.read().decode("utf-8", errors="replace")
+            print(f"[BlobStorage] PUT HTTPError {e.code} for '{pathname}': {body}")
+            return None
         except Exception as e:
-            print(f"[VercelBlob] PUT error for {key}: {e}")
+            print(f"[BlobStorage] PUT error for '{pathname}': {e}")
             return None
 
-    def _get_bytes(self, url: str) -> Optional[bytes]:
-        """Download bytes from a blob URL."""
+    def _fetch(self, url: str) -> Optional[bytes]:
+        """Download bytes from any public URL (no auth needed for public blobs)."""
+        req = urllib.request.Request(url, headers={"User-Agent": "SecureTransfer/1.0"})
         try:
-            return vercel_blob.get(url)
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                return resp.read()
+        except urllib.error.HTTPError as e:
+            print(f"[BlobStorage] FETCH HTTPError {e.code} for '{url}'")
+            return None
         except Exception as e:
-            print(f"[VercelBlob] GET error for {url}: {e}")
+            print(f"[BlobStorage] FETCH error for '{url}': {e}")
             return None
 
-    def _delete_url(self, url: str) -> None:
-        """Delete a blob by its URL."""
+    def _list(self, prefix: str) -> list:
+        """List blobs by pathname prefix. Returns list of blob dicts."""
+        params = urllib.parse.urlencode({"prefix": prefix, "limit": "10"})
+        url = f"{self.BLOB_API}?{params}"
+        headers = {"Authorization": f"Bearer {self.token}"}
+        req = urllib.request.Request(url, headers=headers)
         try:
-            vercel_blob.delete(url)
+            with urllib.request.urlopen(req, timeout=15) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+                return data.get("blobs", [])
         except Exception as e:
-            print(f"[VercelBlob] DELETE error for {url}: {e}")
+            print(f"[BlobStorage] LIST error for prefix '{prefix}': {e}")
+            return []
+
+    def _delete_urls(self, urls: list) -> None:
+        """Delete one or more blobs by their full CDN URLs."""
+        if not urls:
+            return
+        payload = json.dumps({"urls": urls}).encode("utf-8")
+        req = urllib.request.Request(
+            f"{self.BLOB_API}/delete",
+            data=payload,
+            headers={
+                "Authorization": f"Bearer {self.token}",
+                "Content-Type": "application/json",
+            },
+            method="DELETE",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=15) as resp:
+                resp.read()
+        except Exception as e:
+            print(f"[BlobStorage] DELETE error: {e}")
 
     # ── StorageBackend interface ─────────────────────────────────────────────
 
@@ -73,90 +110,111 @@ class VercelBlobStorage(StorageBackend):
         message: Optional[str] = None,
         file_content: Optional[bytes] = None,
     ) -> None:
-        # 1. Upload message (if any)
+
+        # 1. Upload message
         if message:
-            msg_url = self._put(self._msg_key(code), message.encode("utf-8"), "text/plain")
-            if msg_url:
-                metadata["messageBlobUrl"] = msg_url
+            r = self._put(f"st/{code}/msg.txt", message.encode("utf-8"), "text/plain")
+            if r and r.get("url"):
+                metadata["msgUrl"] = r["url"]
+            else:
+                print(f"[BlobStorage] Failed to upload message for code={code}")
 
-        # 2. Upload file (if any)
+        # 2. Upload file
         if file_content and metadata.get("uploadFile"):
-            file_url = self._put(
-                self._file_key(code, metadata["uploadFile"]),
-                file_content,
-                "application/octet-stream",
-            )
-            if file_url:
-                metadata["fileBlobUrl"] = file_url
+            r = self._put(f"st/{code}/file", file_content, "application/octet-stream")
+            if r and r.get("url"):
+                metadata["fileUrl"] = r["url"]
+            else:
+                print(f"[BlobStorage] Failed to upload file for code={code}")
 
-        # 3. Upload metadata JSON (must be last so URLs are included)
+        # 3. Upload metadata (must be last — contains urls from steps 1+2)
         meta_bytes = json.dumps(metadata).encode("utf-8")
-        meta_url = self._put(self._meta_key(code), meta_bytes, "application/json")
-        if meta_url:
-            # Store the metadata URL inside the metadata itself so we can delete it later
-            metadata["metaBlobUrl"] = meta_url
-            # Re-upload with the self-reference included
-            meta_bytes = json.dumps(metadata).encode("utf-8")
-            self._put(self._meta_key(code), meta_bytes, "application/json")
+        r = self._put(f"st/{code}/meta.json", meta_bytes, "application/json")
+        if r and r.get("url"):
+            # Store the meta blob URL in a tiny pointer blob for fast lookup
+            ptr_result = self._put(
+                f"st-ptr/{code}",
+                r["url"].encode("utf-8"),
+                "text/plain",
+            )
+            if not ptr_result:
+                print(f"[BlobStorage] WARNING: Failed to write pointer for code={code}. Fallback will use list().")
+        else:
+            print(f"[BlobStorage] CRITICAL: Failed to upload metadata for code={code}")
 
     def get_transfer(self, code: str) -> Optional[Dict[str, Any]]:
-        # We need to find the metadata blob URL.
-        # Because vercel_blob uses content-addressable URLs, we use `list` to find the blob.
-        try:
-            result = vercel_blob.list({"prefix": f"securetransfer/{code}-metadata.json"})
-            blobs = result.get("blobs", [])
-            if not blobs:
-                return None
-            meta_url = blobs[0]["url"]
-        except Exception as e:
-            print(f"[VercelBlob] LIST error for {code}: {e}")
+        meta_url = None
+
+        # Strategy 1: Read the pointer blob (fastest)
+        ptr_blobs = self._list(f"st-ptr/{code}")
+        if ptr_blobs:
+            ptr_url = ptr_blobs[0].get("url")
+            if ptr_url:
+                raw = self._fetch(ptr_url)
+                if raw:
+                    meta_url = raw.decode("utf-8").strip()
+
+        # Strategy 2: Fallback — list under st/{code}/ and find meta.json
+        if not meta_url:
+            blobs = self._list(f"st/{code}/")
+            for b in blobs:
+                if b.get("pathname", "").endswith("/meta.json"):
+                    meta_url = b.get("url")
+                    break
+
+        if not meta_url:
+            print(f"[BlobStorage] Could not find metadata for code={code}")
             return None
 
-        raw = self._get_bytes(meta_url)
+        raw = self._fetch(meta_url)
         if not raw:
             return None
 
         try:
-            meta = json.loads(raw.decode("utf-8"))
-            # Keep the URL in the meta for future operations
-            meta["metaBlobUrl"] = meta_url
-            return meta
+            return json.loads(raw.decode("utf-8"))
         except Exception as e:
-            print(f"[VercelBlob] JSON decode error: {e}")
+            print(f"[BlobStorage] JSON decode error: {e}")
             return None
 
     def delete_transfer(self, code: str) -> None:
         meta = self.get_transfer(code)
-        if not meta:
-            return
+        urls = []
 
-        urls_to_delete = []
+        if meta:
+            for key in ("msgUrl", "fileUrl"):
+                if meta.get(key):
+                    urls.append(meta[key])
 
-        if meta.get("metaBlobUrl"):
-            urls_to_delete.append(meta["metaBlobUrl"])
-        if meta.get("messageBlobUrl"):
-            urls_to_delete.append(meta["messageBlobUrl"])
-        if meta.get("fileBlobUrl"):
-            urls_to_delete.append(meta["fileBlobUrl"])
+        # Also find and delete meta blob + pointer blob
+        meta_blobs = self._list(f"st/{code}/")
+        for b in meta_blobs:
+            u = b.get("url")
+            if u and u not in urls:
+                urls.append(u)
 
-        for url in urls_to_delete:
-            self._delete_url(url)
+        ptr_blobs = self._list(f"st-ptr/{code}")
+        for b in ptr_blobs:
+            u = b.get("url")
+            if u and u not in urls:
+                urls.append(u)
+
+        self._delete_urls(urls)
 
     def get_file_stream(self, code: str) -> Optional[Tuple[Any, str, str]]:
         meta = self.get_transfer(code)
         if not meta:
             return None
 
-        file_url = meta.get("fileBlobUrl")
+        file_url = meta.get("fileUrl")
         if not file_url:
             return None
 
-        raw = self._get_bytes(file_url)
+        raw = self._fetch(file_url)
         if not raw:
             return None
 
         filename = meta.get("originalName", "download")
-        # Wrap in a generator so FastAPI StreamingResponse works
+
         def stream():
             yield raw
 
@@ -167,12 +225,9 @@ class VercelBlobStorage(StorageBackend):
         if not meta:
             return None
 
-        msg_url = meta.get("messageBlobUrl")
+        msg_url = meta.get("msgUrl")
         if not msg_url:
             return None
 
-        raw = self._get_bytes(msg_url)
-        if not raw:
-            return None
-
-        return raw.decode("utf-8")
+        raw = self._fetch(msg_url)
+        return raw.decode("utf-8") if raw else None

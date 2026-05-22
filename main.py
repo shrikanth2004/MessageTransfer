@@ -12,6 +12,7 @@ from mangum import Mangum
 from typing import List, Optional
 
 from storage import get_storage_backend
+from storage.vercel_blob import VercelBlobStorage
 
 app = FastAPI(title="SecureTransfer")
 storage = get_storage_backend()
@@ -46,6 +47,64 @@ def cleanup_if_expired(code: str, meta: dict) -> bool:
         storage.delete_transfer(code)
         return True
     return False
+
+# ── Debug / Health Check endpoint ────────────────────────────────────────────
+@app.get("/api/debug")
+async def debug_info():
+    """
+    Diagnostic endpoint — visit /api/debug on Vercel to check your setup.
+    Shows storage backend, env vars, and does a live blob test.
+    """
+    backend_type = os.environ.get("STORAGE_BACKEND", "local (default)")
+    has_token    = bool(os.environ.get("BLOB_READ_WRITE_TOKEN"))
+    token_prefix = os.environ.get("BLOB_READ_WRITE_TOKEN", "")[:12] + "..." if has_token else "NOT SET"
+
+    result = {
+        "storage_backend": backend_type,
+        "blob_token_set": has_token,
+        "blob_token_preview": token_prefix,
+        "blob_write_test": None,
+        "blob_read_test": None,
+        "blob_list_test": None,
+        "error": None,
+    }
+
+    # Only run blob test if backend is vercel_blob
+    if backend_type == "vercel_blob" and has_token and isinstance(storage, VercelBlobStorage):
+        test_code = "__debug_test__"
+        test_data = b'{"ok": true}'
+        try:
+            # Test PUT
+            put_resp = storage._put(f"st/{test_code}/meta.json", test_data, "application/json")
+            result["blob_write_test"] = "OK" if (put_resp and put_resp.get("url")) else f"FAILED: {put_resp}"
+
+            # Test LIST
+            if put_resp and put_resp.get("url"):
+                blobs = storage._list(f"st/{test_code}/")
+                result["blob_list_test"] = f"OK — found {len(blobs)} blob(s)"
+
+                # Test READ (fetch the URL directly)
+                raw = storage._fetch(put_resp["url"])
+                result["blob_read_test"] = "OK" if raw == test_data else f"FAILED: got {raw}"
+
+                # Cleanup test blob
+                storage._delete_urls([put_resp["url"]])
+
+        except Exception as e:
+            result["error"] = str(e)
+    elif backend_type != "vercel_blob":
+        result["blob_write_test"] = "SKIPPED (not using vercel_blob backend)"
+        result["blob_read_test"]  = "SKIPPED"
+        result["blob_list_test"]  = "SKIPPED"
+        result["error"] = (
+            "⚠️ STORAGE_BACKEND is not set to 'vercel_blob'. "
+            "Data is stored on ephemeral filesystem and will NOT persist between requests on Vercel. "
+            "Set STORAGE_BACKEND=vercel_blob in Vercel Environment Variables."
+        )
+    elif not has_token:
+        result["error"] = "⚠️ BLOB_READ_WRITE_TOKEN is not set. Set it in Vercel Environment Variables."
+
+    return result
 
 @app.post("/api/send")
 async def send_transfer(
