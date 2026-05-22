@@ -35,12 +35,19 @@ class VercelBlobStorage(StorageBackend):
         """
         Upload bytes to Vercel Blob.
         Returns the full response dict (includes 'url', 'pathname') or None.
+
+        Per the official @vercel/blob SDK (put-helpers.ts), options are sent as headers:
+          x-add-random-suffix  →  addRandomSuffix
+          x-vercel-blob-access →  access ('public' | 'private')
+          x-content-type       →  content type
         """
-        url = f"{self.BLOB_API}/{urllib.parse.quote(pathname, safe='/')}?addRandomSuffix=0&access=private"
+        url = f"{self.BLOB_API}/{urllib.parse.quote(pathname, safe='/')}"
         headers = {
             "Authorization": f"Bearer {self.token}",
-            "Content-Type": content_type,
             "x-content-type": content_type,
+            "x-add-random-suffix": "0",
+            "x-vercel-blob-access": "private",
+            "x-allow-overwrite": "1",
         }
         req = urllib.request.Request(url, data=data, headers=headers, method="PUT")
         try:
