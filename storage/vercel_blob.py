@@ -25,6 +25,7 @@ class VercelBlobStorage(StorageBackend):
 
     def __init__(self):
         self.token = os.environ.get("BLOB_READ_WRITE_TOKEN", "")
+        self.last_put_error: Optional[str] = None
         if not self.token:
             print("[BlobStorage] WARNING: BLOB_READ_WRITE_TOKEN is not set!")
 
@@ -35,7 +36,7 @@ class VercelBlobStorage(StorageBackend):
         Upload bytes to Vercel Blob.
         Returns the full response dict (includes 'url', 'pathname') or None.
         """
-        url = f"{self.BLOB_API}/{urllib.parse.quote(pathname, safe='/')}?addRandomSuffix=0"
+        url = f"{self.BLOB_API}/{urllib.parse.quote(pathname, safe='/')}?addRandomSuffix=0&access=private"
         headers = {
             "Authorization": f"Bearer {self.token}",
             "Content-Type": content_type,
@@ -48,15 +49,23 @@ class VercelBlobStorage(StorageBackend):
                 return json.loads(body)
         except urllib.error.HTTPError as e:
             body = e.read().decode("utf-8", errors="replace")
+            self.last_put_error = f"HTTP {e.code}: {body}"
             print(f"[BlobStorage] PUT HTTPError {e.code} for '{pathname}': {body}")
             return None
         except Exception as e:
+            self.last_put_error = str(e)
             print(f"[BlobStorage] PUT error for '{pathname}': {e}")
             return None
 
     def _fetch(self, url: str) -> Optional[bytes]:
-        """Download bytes from any public URL (no auth needed for public blobs)."""
-        req = urllib.request.Request(url, headers={"User-Agent": "SecureTransfer/1.0"})
+        """Download bytes from a Vercel Blob URL (private blobs need auth)."""
+        req = urllib.request.Request(
+            url,
+            headers={
+                "User-Agent": "SecureTransfer/1.0",
+                "Authorization": f"Bearer {self.token}",
+            }
+        )
         try:
             with urllib.request.urlopen(req, timeout=30) as resp:
                 return resp.read()

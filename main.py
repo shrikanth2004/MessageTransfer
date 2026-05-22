@@ -57,12 +57,14 @@ async def debug_info():
     """
     backend_type = os.environ.get("STORAGE_BACKEND", "local (default)")
     has_token    = bool(os.environ.get("BLOB_READ_WRITE_TOKEN"))
-    token_prefix = os.environ.get("BLOB_READ_WRITE_TOKEN", "")[:12] + "..." if has_token else "NOT SET"
+    raw_token    = os.environ.get("BLOB_READ_WRITE_TOKEN", "")
+    token_prefix = raw_token[:20] + "..." if has_token else "NOT SET"
 
     result = {
         "storage_backend": backend_type,
         "blob_token_set": has_token,
         "blob_token_preview": token_prefix,
+        "blob_token_length": len(raw_token),
         "blob_write_test": None,
         "blob_read_test": None,
         "blob_list_test": None,
@@ -76,7 +78,11 @@ async def debug_info():
         try:
             # Test PUT
             put_resp = storage._put(f"st/{test_code}/meta.json", test_data, "application/json")
-            result["blob_write_test"] = "OK" if (put_resp and put_resp.get("url")) else f"FAILED: {put_resp}"
+            if put_resp and put_resp.get("url"):
+                result["blob_write_test"] = "OK"
+            else:
+                result["blob_write_test"] = f"FAILED"
+                result["error"] = storage.last_put_error or "Unknown PUT error"
 
             # Test LIST
             if put_resp and put_resp.get("url"):
