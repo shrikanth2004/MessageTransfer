@@ -181,6 +181,12 @@ async def receive_transfer(code: str):
     if cleanup_if_expired(code, meta):
         return JSONResponse(status_code=410, content={"error": "Code expired"})
 
+    if meta.get("type") == "chat":
+        return JSONResponse(
+            status_code=400,
+            content={"error": "This code is for a Chat Room. Go to the Chat page to join.", "isChat": True}
+        )
+
     response_data = {}
 
     message = storage.get_message(code)
@@ -219,9 +225,58 @@ async def download_file(code: str):
         "Content-Disposition": f'attachment; filename="{filename}"'
     }
 
-    # Check if stream is actually a StreamingResponse-compatible generator or an HTTP response (like from urllib)
-    # The abstraction returns an iterator
     return StreamingResponse(stream_or_bytes, media_type=content_type, headers=headers)
+
+# ── Temporary Real-Time Chat Rooms Endpoints ─────────────────────────────────
+
+@app.post("/api/chat/create")
+async def create_chat_room():
+    code = generate_code()
+    metadata = {
+        "expiresAt": int(time.time() * 1000) + EXPIRATION_MS,
+        "type": "chat"
+    }
+    storage.save_transfer(code, metadata)
+    return {"code": code}
+
+@app.get("/api/chat/{code}/messages")
+async def get_chat_messages(code: str):
+    code = code.lower()
+    meta = storage.get_transfer(code)
+
+    if not meta:
+        raise HTTPException(status_code=404, detail="Chat room not found")
+
+    if meta.get("type") != "chat":
+        raise HTTPException(status_code=400, detail="This code is not for a chat room")
+
+    if cleanup_if_expired(code, meta):
+        raise HTTPException(status_code=410, detail="Chat room expired")
+
+    messages = storage.get_chat_messages(code)
+    return {"messages": messages}
+
+@app.post("/api/chat/{code}/send")
+async def send_chat_message(
+    code: str,
+    sender: str = Form(...),
+    text: str = Form(...)
+):
+    code = code.lower()
+    meta = storage.get_transfer(code)
+
+    if not meta:
+        raise HTTPException(status_code=404, detail="Chat room not found")
+
+    if meta.get("type") != "chat":
+        raise HTTPException(status_code=400, detail="This code is not for a chat room")
+
+    if cleanup_if_expired(code, meta):
+        raise HTTPException(status_code=410, detail="Chat room expired")
+
+    messages = storage.save_chat_message(code, sender, text)
+    return {"messages": messages}
+
 
 # Create static directory if it doesn't exist for local development
 os.makedirs("static", exist_ok=True)

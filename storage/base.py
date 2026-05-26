@@ -1,5 +1,5 @@
 import abc
-from typing import Optional, Dict, Any, Tuple
+from typing import Optional, Dict, Any, Tuple, List
 from fastapi.responses import StreamingResponse
 
 class StorageBackend(abc.ABC):
@@ -27,3 +27,14 @@ class StorageBackend(abc.ABC):
     def get_message(self, code: str) -> Optional[str]:
         """Returns the message string, if one exists."""
         pass
+
+    @abc.abstractmethod
+    def save_chat_message(self, code: str, sender: str, text: str) -> Optional[List[Dict[str, Any]]]:
+        """Appends a chat message to the chat history for a room, returning the full list of messages."""
+        pass
+
+    @abc.abstractmethod
+    def get_chat_messages(self, code: str) -> List[Dict[str, Any]]:
+        """Returns the full list of chat messages for a room, or an empty list if none exist."""
+        pass
+

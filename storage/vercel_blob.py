@@ -3,7 +3,7 @@ import json
 import urllib.request
 import urllib.parse
 import urllib.error
-from typing import Optional, Dict, Any, Tuple
+from typing import Optional, Dict, Any, Tuple, List
 from .base import StorageBackend
 
 
@@ -247,3 +247,47 @@ class VercelBlobStorage(StorageBackend):
 
         raw = self._fetch(msg_url)
         return raw.decode("utf-8") if raw else None
+
+    def save_chat_message(self, code: str, sender: str, text: str) -> Optional[List[Dict[str, Any]]]:
+        import time
+        import uuid
+        
+        messages = self.get_chat_messages(code)
+        
+        msg_id = f"msg_{int(time.time()*1000)}_{uuid.uuid4().hex[:6]}"
+        new_msg = {
+            "id": msg_id,
+            "sender": sender,
+            "text": text,
+            "timestamp": time.time()
+        }
+        messages.append(new_msg)
+        
+        data = json.dumps(messages).encode("utf-8")
+        r = self._put(f"st/{code}/chat.json", data, "application/json")
+        if not r or not r.get("url"):
+            print(f"[BlobStorage] Failed to save chat messages for code={code}")
+            
+        return messages
+
+    def get_chat_messages(self, code: str) -> List[Dict[str, Any]]:
+        chat_url = None
+        blobs = self._list(f"st/{code}/")
+        for b in blobs:
+            if b.get("pathname", "").endswith("/chat.json"):
+                chat_url = b.get("url")
+                break
+                
+        if not chat_url:
+            return []
+            
+        raw = self._fetch(chat_url)
+        if not raw:
+            return []
+            
+        try:
+            return json.loads(raw.decode("utf-8"))
+        except Exception as e:
+            print(f"[BlobStorage] JSON decode error for chat history: {e}")
+            return []
+

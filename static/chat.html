@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SecureTransfer — Temporary Chat</title>
+  <meta name="description" content="Join or create a temporary, self-destructing secure chat room. Expired and wiped after 24 hours.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ── Navbar ── -->
+  <header class="navbar">
+    <div class="navbar-content">
+      <a href="/" class="logo" style="text-decoration:none;">🔒 SecureTransfer</a>
+      <div class="nav-controls">
+        <nav class="nav-links">
+          <a href="/">Home</a>
+          <a href="/send.html">Send</a>
+          <a href="/receive.html">Receive</a>
+          <a href="/chat.html" class="active">Chat</a>
+        </nav>
+        <button id="themeToggle" aria-label="Toggle dark/light mode" title="Toggle theme">🌙</button>
+        <button id="menuToggle" aria-label="Open menu" aria-expanded="false">
+          <span class="hamburger-line"></span>
+          <span class="hamburger-line"></span>
+          <span class="hamburger-line"></span>
+        </button>
+      </div>
+    </div>
+    <nav class="mobile-menu" id="mobileMenu">
+      <a href="/">🏠 Home</a>
+      <a href="/send.html">📤 Send</a>
+      <a href="/receive.html">📥 Receive</a>
+      <a href="/chat.html" class="active">💬 Chat</a>
+    </nav>
+  </header>
+
+  <div class="container">
+    <main class="form-section">
+      
+      <!-- ── Setup Panel (Join/Create) ── -->
+      <div id="setupPanel" class="form-container">
+        <h1>Temporary Chat</h1>
+        <p class="subtitle">Create or join a self-destructing real-time chat room. All message history is permanently wiped after 24 hours.</p>
+
+        <!-- Create Room Action -->
+        <div class="chat-setup-box" style="margin-bottom:var(--sp-lg); text-align:center;">
+          <button id="createRoomBtn" class="btn btn-primary btn-large" style="margin-bottom:12px;">
+            💬 Create a New Chat Room
+          </button>
+          <small style="color:var(--text-muted); display:block;">Generates a secure 3-character room code instantly.</small>
+        </div>
+
+        <div style="display:flex; align-items:center; margin:var(--sp-md) 0; color:var(--text-muted);">
+          <hr style="flex:1; border:0; border-top:1px solid var(--glass-border); margin-right:10px;">
+          <span>or join existing</span>
+          <hr style="flex:1; border:0; border-top:1px solid var(--glass-border); margin-left:10px;">
+        </div>
+
+        <!-- Join Room Form -->
+        <form id="joinForm" class="transfer-form">
+          <div class="form-group">
+            <label for="roomCode">Room Code</label>
+            <input
+              type="text"
+              id="roomCode"
+              placeholder="e.g. ab4"
+              required
+              maxlength="8"
+              autocomplete="off"
+              autocorrect="off"
+              autocapitalize="none"
+              spellcheck="false"
+              style="font-family:monospace; font-size:1.3rem; font-weight:800; letter-spacing:3px; text-align:center; text-transform:lowercase;"
+            >
+          </div>
+
+          <div class="form-group">
+            <label for="nickname">Your Nickname</label>
+            <input
+              type="text"
+              id="nickname"
+              placeholder="Enter your nickname..."
+              required
+              maxlength="20"
+              autocomplete="off"
+            >
+            <span class="hint">👤 Pick a temporary name visible in the chat room.</span>
+          </div>
+
+          <button type="submit" id="joinBtn" class="btn btn-secondary btn-large" style="width:100%; font-weight:700;">
+            🔓 Join Chat Room
+          </button>
+        </form>
+
+        <div id="setupError" class="error-block hidden" style="margin-top:var(--sp-md);">
+          <span id="setupErrorText"></span>
+        </div>
+      </div>
+
+      <!-- ── Chat Room Panel ── -->
+      <div id="chatPanel" class="form-container hidden" style="max-width:800px; display:flex; flex-direction:column; min-height:550px; height:75vh; padding:0; overflow:hidden;">
+        
+        <!-- Chat Header -->
+        <div class="chat-header">
+          <div class="chat-header-info">
+            <div class="chat-title">💬 Temporary Chat Room</div>
+            <div class="chat-subtitle">Room Code: <span class="room-code-tag" id="chatRoomCode">···</span></div>
+          </div>
+          <div class="chat-header-actions">
+            <button id="copyCodeBtn" class="btn btn-secondary" style="padding:8px 14px; font-size:0.85rem; box-shadow:none;">📋 Copy Link</button>
+            <button id="leaveRoomBtn" class="btn btn-secondary" style="padding:8px 14px; font-size:0.85rem; box-shadow:none; color:var(--error); border-color:rgba(239,68,68,0.25);">🚪 Leave</button>
+          </div>
+        </div>
+
+        <!-- Room Banner Notice -->
+        <div class="chat-banner-notice">
+          ⏰ This room and all its messages self-destruct in 24 hours. Keep this tab open to chat.
+        </div>
+
+        <!-- Messages Viewport -->
+        <div class="chat-messages" id="chatMessages">
+          <!-- Dynamically populated -->
+        </div>
+
+        <!-- Chat Input Form -->
+        <form id="chatInputForm" class="chat-input-area">
+          <input
+            type="text"
+            id="messageInput"
+            placeholder="Type a secure message..."
+            required
+            autocomplete="off"
+            maxlength="1000"
+          >
+          <button type="submit" class="btn btn-primary" style="padding:12px 24px; box-shadow:none; flex-shrink:0;">
+            Send
+          </button>
+        </form>
+      </div>
+
+    </main>
+  </div>
+
+  <footer class="footer">
+    <p>&copy; 2026 SecureTransfer. Your privacy is our priority.</p>
+  </footer>
+
+  <script src="theme.js"></script>
+  <script>
+    let currentRoom = null;
+    let myNickname = '';
+    let pollInterval = null;
+    let messageIds = new Set();
+
+    const setupPanel       = document.getElementById('setupPanel');
+    const chatPanel        = document.getElementById('chatPanel');
+    const createRoomBtn    = document.getElementById('createRoomBtn');
+    const joinForm         = document.getElementById('joinForm');
+    const roomCodeInput    = document.getElementById('roomCode');
+    const nicknameInput    = document.getElementById('nickname');
+    const setupError       = document.getElementById('setupError');
+    const setupErrorText   = document.getElementById('setupErrorText');
+
+    const chatRoomCode     = document.getElementById('chatRoomCode');
+    const chatMessages     = document.getElementById('chatMessages');
+    const chatInputForm    = document.getElementById('chatInputForm');
+    const messageInput     = document.getElementById('messageInput');
+    const copyCodeBtn      = document.getElementById('copyCodeBtn');
+    const leaveRoomBtn     = document.getElementById('leaveRoomBtn');
+
+    // Auto-formatting code inputs
+    roomCodeInput.addEventListener('input', () => {
+      const cursor = roomCodeInput.selectionStart;
+      roomCodeInput.value = roomCodeInput.value.toLowerCase().replace(/\s/g, '');
+      roomCodeInput.setSelectionRange(cursor, cursor);
+    });
+
+    // Populate fields from URL query params (if any) or localStorage
+    window.addEventListener('load', () => {
+      const params = new URLSearchParams(window.location.search);
+      const code = params.get('code');
+      if (code) {
+        roomCodeInput.value = code.toLowerCase().trim();
+      }
+      
+      const savedNickname = localStorage.getItem('st-chat-nickname');
+      if (savedNickname) {
+        nicknameInput.value = savedNickname;
+      }
+    });
+
+    // ── Create Chat Room ──
+    createRoomBtn.addEventListener('click', async () => {
+      createRoomBtn.disabled = true;
+      createRoomBtn.textContent = '⏳ Creating Room...';
+      setupError.classList.add('hidden');
+
+      try {
+        const res = await fetch('/api/chat/create', { method: 'POST' });
+        if (res.ok) {
+          const data = await res.json();
+          // Room created! Now prompt for a nickname to enter the room.
+          roomCodeInput.value = data.code;
+          createRoomBtn.textContent = '💬 Create a New Chat Room';
+          createRoomBtn.disabled = false;
+          
+          nicknameInput.focus();
+          
+          // Smooth scroll to nickname input if needed
+          nicknameInput.scrollIntoView({ behavior: 'smooth' });
+        } else {
+          showSetupError('Failed to create chat room. Please try again.');
+          createRoomBtn.textContent = '💬 Create a New Chat Room';
+          createRoomBtn.disabled = false;
+        }
+      } catch (err) {
+        showSetupError('Network error. Check your connection.');
+        createRoomBtn.textContent = '💬 Create a New Chat Room';
+        createRoomBtn.disabled = false;
+      }
+    });
+
+    // ── Join Chat Room ──
+    joinForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const code = roomCodeInput.value.trim().toLowerCase();
+      const nickname = nicknameInput.value.trim();
+
+      if (!code || !nickname) return;
+
+      setupError.classList.add('hidden');
+      const submitBtn = document.getElementById('joinBtn');
+      submitBtn.disabled = true;
+      submitBtn.textContent = '⏳ Checking room...';
+
+      try {
+        const res = await fetch(`/api/chat/${code}/messages`);
+        const data = await res.json();
+
+        if (res.ok) {
+          // Join successful!
+          myNickname = nickname;
+          currentRoom = code;
+          localStorage.setItem('st-chat-nickname', nickname);
+          
+          setupPanel.classList.add('hidden');
+          chatPanel.classList.remove('hidden');
+          chatRoomCode.textContent = code;
+          
+          // Clear messages and load initial messages
+          chatMessages.innerHTML = '';
+          messageIds.clear();
+          renderMessages(data.messages);
+          
+          // Start Polling
+          startPolling();
+        } else {
+          const errText = data.detail || 'Room not found or expired.';
+          showSetupError(errText);
+        }
+      } catch (err) {
+        showSetupError('Network error. Failed to join room.');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = '🔓 Join Chat Room';
+      }
+    });
+
+    // ── Send Chat Message ──
+    chatInputForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const text = messageInput.value.trim();
+      if (!text || !currentRoom) return;
+
+      messageInput.value = '';
+      messageInput.focus();
+
+      // Optimistically append local sending status or let fetch handle it
+      const formData = new FormData();
+      formData.append('sender', myNickname);
+      formData.append('text', text);
+
+      try {
+        const res = await fetch(`/api/chat/${currentRoom}/send`, {
+          method: 'POST',
+          body: formData
+        });
+        if (res.ok) {
+          const data = await res.json();
+          renderMessages(data.messages);
+        } else {
+          const data = await res.json();
+          appendSystemMessage(`⚠️ Error sending message: ${data.detail || 'Unknown error'}`);
+        }
+      } catch (err) {
+        appendSystemMessage('⚠️ Connection error. Message might not have sent.');
+      }
+    });
+
+    // ── Copy Link Action ──
+    copyCodeBtn.addEventListener('click', () => {
+      const shareUrl = `${window.location.origin}/chat.html?code=${currentRoom}`;
+      navigator.clipboard.writeText(shareUrl).then(() => {
+        const origText = copyCodeBtn.textContent;
+        copyCodeBtn.textContent = '✅ Copied!';
+        copyCodeBtn.style.background = 'var(--success)';
+        copyCodeBtn.style.color = '#fff';
+        setTimeout(() => {
+          copyCodeBtn.textContent = origText;
+          copyCodeBtn.style.background = '';
+          copyCodeBtn.style.color = '';
+        }, 2000);
+      }).catch(err => {
+        alert('Failed to copy. Shareable URL is: ' + shareUrl);
+      });
+    });
+
+    // ── Leave Room Action ──
+    leaveRoomBtn.addEventListener('click', () => {
+      stopPolling();
+      currentRoom = null;
+      chatPanel.classList.add('hidden');
+      setupPanel.classList.remove('hidden');
+      roomCodeInput.value = '';
+    });
+
+    // ── Helper Utilities ──
+    function showSetupError(msg) {
+      setupErrorText.textContent = msg;
+      setupError.classList.remove('hidden');
+    }
+
+    function startPolling() {
+      stopPolling(); // Safety
+      pollInterval = setInterval(async () => {
+        if (!currentRoom) return;
+        try {
+          const res = await fetch(`/api/chat/${currentRoom}/messages`);
+          if (res.ok) {
+            const data = await res.json();
+            renderMessages(data.messages);
+          } else if (res.status === 410) {
+            stopPolling();
+            alert('This chat room has expired and was deleted.');
+            location.reload();
+          }
+        } catch (err) {
+          console.warn('Polling error:', err);
+        }
+      }, 2000);
+    }
+
+    function stopPolling() {
+      if (pollInterval) {
+        clearInterval(pollInterval);
+        pollInterval = null;
+      }
+    }
+
+    function formatTime(timestamp) {
+      const date = new Date(timestamp * 1000);
+      return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function renderMessages(messages) {
+      let newlyAdded = false;
+      const isScrolledNearBottom = chatMessages.scrollHeight - chatMessages.clientHeight <= chatMessages.scrollTop + 60;
+
+      messages.forEach(msg => {
+        if (!messageIds.has(msg.id)) {
+          messageIds.add(msg.id);
+          newlyAdded = true;
+
+          const isSelf = msg.sender === myNickname;
+          const msgEl = document.createElement('div');
+          msgEl.className = `chat-bubble-wrapper ${isSelf ? 'self' : 'other'}`;
+          
+          msgEl.innerHTML = `
+            <div class="bubble-sender">${escapeHtml(msg.sender)}</div>
+            <div class="chat-bubble">
+              <div class="bubble-text">${escapeHtml(msg.text)}</div>
+              <div class="bubble-meta">${formatTime(msg.timestamp)}</div>
+            </div>
+          `;
+          
+          chatMessages.appendChild(msgEl);
+        }
+      });
+
+      if (newlyAdded && isScrolledNearBottom) {
+        scrollToBottom();
+      }
+    }
+
+    function appendSystemMessage(text) {
+      const msgEl = document.createElement('div');
+      msgEl.className = 'chat-system-message';
+      msgEl.textContent = text;
+      chatMessages.appendChild(msgEl);
+      scrollToBottom();
+    }
+
+    function scrollToBottom() {
+      chatMessages.scrollTo({
+        top: chatMessages.scrollHeight,
+        behavior: 'smooth'
+      });
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+    }
+  </script>
+</body>
+</html>

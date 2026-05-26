@@ -1,6 +1,6 @@
 import os
 import json
-from typing import Optional, Dict, Any, Tuple
+from typing import Optional, Dict, Any, Tuple, List
 from .base import StorageBackend
 
 DATA_DIR = "data"
@@ -58,6 +58,11 @@ class LocalFilesystemStorage(StorageBackend):
                 if os.path.exists(file_path):
                     os.remove(file_path)
             
+            # Delete chat file if it exists
+            chat_path = os.path.join(MESSAGES_DIR, f"chat_{code}.json")
+            if os.path.exists(chat_path):
+                os.remove(chat_path)
+            
             del all_metadata[code]
             self._write_metadata(all_metadata)
 
@@ -82,3 +87,34 @@ class LocalFilesystemStorage(StorageBackend):
             with open(msg_path, 'r') as f:
                 return f.read()
         return None
+
+    def save_chat_message(self, code: str, sender: str, text: str) -> Optional[List[Dict[str, Any]]]:
+        import time
+        import uuid
+        chat_path = os.path.join(MESSAGES_DIR, f"chat_{code}.json")
+        messages = self.get_chat_messages(code)
+        
+        msg_id = f"msg_{int(time.time()*1000)}_{uuid.uuid4().hex[:6]}"
+        new_msg = {
+            "id": msg_id,
+            "sender": sender,
+            "text": text,
+            "timestamp": time.time()
+        }
+        messages.append(new_msg)
+        
+        with open(chat_path, 'w') as f:
+            json.dump(messages, f)
+            
+        return messages
+
+    def get_chat_messages(self, code: str) -> List[Dict[str, Any]]:
+        chat_path = os.path.join(MESSAGES_DIR, f"chat_{code}.json")
+        if os.path.exists(chat_path):
+            try:
+                with open(chat_path, 'r') as f:
+                    return json.load(f)
+            except Exception:
+                return []
+        return []
+
