@@ -80,6 +80,9 @@
             <div class="message-content">
               <p id="messageContent" style="white-space:pre-wrap;"></p>
             </div>
+            <button id="copyMsgBtn" class="btn btn-secondary" style="margin-top:var(--sp-md);display:inline-flex;align-items:center;gap:8px;" onclick="copyMessage()">
+              <span id="copyIcon">📋</span> <span id="copyLabel">Copy Message</span>
+            </button>
           </div>
 
           <!-- File card -->
@@ -191,6 +194,43 @@
         btn.textContent = '🔓 Retrieve Transfer';
       }
     });
+
+    // ── Copy message to clipboard ──
+    async function copyMessage() {
+      const text = document.getElementById('messageContent').textContent;
+      const btn  = document.getElementById('copyMsgBtn');
+      const icon = document.getElementById('copyIcon');
+      const label = document.getElementById('copyLabel');
+
+      try {
+        await navigator.clipboard.writeText(text);
+        icon.textContent  = '✅';
+        label.textContent = 'Copied!';
+        btn.style.borderColor = 'var(--success)';
+        btn.style.color       = 'var(--success)';
+      } catch {
+        // Fallback for older browsers / insecure contexts
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity  = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        icon.textContent  = '✅';
+        label.textContent = 'Copied!';
+        btn.style.borderColor = 'var(--success)';
+        btn.style.color       = 'var(--success)';
+      }
+
+      setTimeout(() => {
+        icon.textContent  = '📋';
+        label.textContent = 'Copy Message';
+        btn.style.borderColor = '';
+        btn.style.color       = '';
+      }, 2000);
+    }
   </script>
 </body>
 </html>
