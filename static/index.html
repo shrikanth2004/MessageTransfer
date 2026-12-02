@@ -3,91 +3,213 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SecureTransfer — Secure Message &amp; File Transfer</title>
+  <title>SecureTransfer — Temporary Message &amp; File Vault</title>
   <meta name="description" content="Share files and messages securely with a unique transfer code. Auto-expires in 24 hours. No registration required.">
-  <link rel="stylesheet" href="style.css">
+  <script>(function(){try{var t=localStorage.getItem('st-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+  <link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 
-  <!-- ── Navbar ── -->
   <header class="navbar">
-    <div class="navbar-content">
-      <a href="/" class="logo" style="text-decoration:none;">🔒 SecureTransfer</a>
-      <div class="nav-controls">
-        <!-- Desktop links -->
-        <nav class="nav-links">
-          <a href="/" class="active">Home</a>
-          <a href="/send.html">Send</a>
-          <a href="/receive.html">Receive</a>
-          <a href="/chat.html">Chat</a>
-        </nav>
-        <!-- Theme toggle -->
-        <button id="themeToggle" aria-label="Toggle dark/light mode" title="Toggle theme">🌙</button>
-        <!-- Mobile hamburger -->
-        <button id="menuToggle" aria-label="Open menu" aria-expanded="false">
-          <span class="hamburger-line"></span>
-          <span class="hamburger-line"></span>
-          <span class="hamburger-line"></span>
+    <div class="navbar-inner">
+      <a href="/" class="brand">
+        <span class="brand-mark">
+          <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="m9 12 2 2 4-4"/>
+          </svg>
+        </span>
+        <span>SecureTransfer</span>
+        <span class="brand-ttl">24h TTL</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="/" class="active">Home</a>
+        <a href="/send.html">Send</a>
+        <a href="/receive.html">Receive</a>
+        <a href="/chat.html">Chat</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button id="themeToggle" class="icon-btn" aria-label="Toggle theme" title="Toggle theme"></button>
+        <button id="menuToggle" class="icon-btn" aria-label="Open menu" aria-expanded="false">
+          <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="4" y1="7" x2="20" y2="7"/>
+            <line x1="4" y1="12" x2="20" y2="12"/>
+            <line x1="4" y1="17" x2="20" y2="17"/>
+          </svg>
         </button>
       </div>
     </div>
-    <!-- Mobile dropdown menu -->
-    <nav class="mobile-menu" id="mobileMenu">
-      <a href="/" class="active">🏠 Home</a>
-      <a href="/send.html">📤 Send</a>
-      <a href="/receive.html">📥 Receive</a>
-      <a href="/chat.html">💬 Chat</a>
+
+    <nav class="mobile-menu" id="mobileMenu" aria-label="Mobile navigation">
+      <a href="/" class="active">Home</a>
+      <a href="/send.html">Send Transfer</a>
+      <a href="/receive.html">Receive Transfer</a>
+      <a href="/chat.html">Temporary Chat</a>
     </nav>
   </header>
 
-  <div class="container">
-    <main class="hero-section">
-      <div class="hero-content">
-        <h1>Secure Message &amp; File Transfer</h1>
-        <p>Share sensitive information with confidence. Encrypted, temporary, and beautifully simple.</p>
-        <div class="action-buttons">
-          <a href="send.html" class="btn btn-primary">
-            <span class="btn-icon">📤</span> Send Transfer
-          </a>
-          <a href="receive.html" class="btn btn-secondary">
-            <span class="btn-icon">📥</span> Receive Transfer
-          </a>
-          <a href="chat.html" class="btn btn-accent">
-            <span class="btn-icon">💬</span> Temporary Chat
-          </a>
-        </div>
+  <main class="page-shell">
+    <section class="hero-wrap">
+      <div class="eyebrow">
+        <svg class="icon icon-sm" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+        </svg>
+        <span>Zero sign-up &middot; 24h auto-expiry &middot; Up to 100 MB</span>
       </div>
 
-      <!-- Feature Cards -->
-      <section class="features">
-        <div class="feature-card">
-          <div class="feature-icon">🔐</div>
-          <h3>Encrypted</h3>
-          <p>Your messages and files are secured from start to finish.</p>
+      <h1 class="hero-title">Share files and secrets,<br>vanish in 24 hours.</h1>
+      <p class="hero-subtitle">
+        Drop text or multiple files to generate an instant transfer code, or open a disposable real-time chat room with no account required.
+      </p>
+
+      <form id="quickRetrieveForm" class="quick-retrieve-form" autocomplete="off">
+        <span class="quick-retrieve-icon" aria-hidden="true">
+          <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m21 2-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0 3 3L22 7l-3-3m-3.5 3.5L19 4"/>
+          </svg>
+        </span>
+        <input
+          id="quickCodeInput"
+          class="quick-retrieve-input"
+          type="text"
+          maxlength="12"
+          placeholder="Have a code? Enter it (e.g. ab4)"
+          aria-label="Enter transfer code"
+          autocorrect="off"
+          autocapitalize="none"
+          spellcheck="false"
+        >
+        <button type="submit" class="btn btn-primary btn-sm">Retrieve</button>
+      </form>
+    </section>
+
+    <section class="action-grid" aria-label="Transfer modes">
+      <a href="/send.html" class="action-card">
+        <div class="action-card-icon">
+          <svg class="icon icon-lg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="17 8 12 3 7 8"/>
+            <line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
         </div>
-        <div class="feature-card">
-          <div class="feature-icon">⏱️</div>
-          <h3>Auto-Expiring</h3>
-          <p>Transfers self-destruct after 24 hours automatically.</p>
+        <h2>Send Transfer</h2>
+        <p>Upload one or multiple files up to 100 MB alongside an optional secret note. Multi-file batches are zipped automatically.</p>
+        <span class="action-card-cta">
+          Create transfer
+          <svg class="icon icon-sm" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
+          </svg>
+        </span>
+      </a>
+
+      <a href="/receive.html" class="action-card is-success">
+        <div class="action-card-icon">
+          <svg class="icon icon-lg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
         </div>
-        <div class="feature-card">
-          <div class="feature-icon">📦</div>
-          <h3>Multi-File</h3>
-          <p>Upload multiple files at once — bundled as a ZIP automatically.</p>
+        <h2>Receive Transfer</h2>
+        <p>Enter a short 3-character code from the sender to read the message and download attached files immediately.</p>
+        <span class="action-card-cta">
+          Unlock with code
+          <svg class="icon icon-sm" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
+          </svg>
+        </span>
+      </a>
+
+      <a href="/chat.html" class="action-card is-accent">
+        <div class="action-card-icon">
+          <svg class="icon icon-lg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+          </svg>
         </div>
-        <div class="feature-card">
-          <div class="feature-icon">✅</div>
-          <h3>No Sign-Up</h3>
-          <p>Generate a code instantly. No registration required.</p>
+        <h2>Temporary Chat</h2>
+        <p>Spin up a disposable live chat room, share the invite link, and let the entire conversation self-destruct after 24 hours.</p>
+        <span class="action-card-cta">
+          Open chat room
+          <svg class="icon icon-sm" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
+          </svg>
+        </span>
+      </a>
+    </section>
+
+    <section class="specs-strip" aria-label="Platform highlights">
+      <div class="spec-item">
+        <div class="spec-head">
+          <svg class="icon icon-sm" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+          </svg>
+          <span>24h Self-Destruct</span>
         </div>
-      </section>
-    </main>
-  </div>
+        <p>All transfers and rooms automatically expire and wipe after 24 hours.</p>
+      </div>
+
+      <div class="spec-item">
+        <div class="spec-head">
+          <svg class="icon icon-sm" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/>
+            <path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>
+          </svg>
+          <span>Auto ZIP Bundles</span>
+        </div>
+        <p>Drop multiple files at once; they are compressed server-side into one archive.</p>
+      </div>
+
+      <div class="spec-item">
+        <div class="spec-head">
+          <svg class="icon icon-sm" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+          </svg>
+          <span>Short 3-Char Codes</span>
+        </div>
+        <p>Easy to dictate over a call or type across devices without long URLs.</p>
+      </div>
+
+      <div class="spec-item">
+        <div class="spec-head">
+          <svg class="icon icon-sm" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
+            <polyline points="16 11 18 13 22 9"/>
+          </svg>
+          <span>No Account Needed</span>
+        </div>
+        <p>Zero login, zero onboarding friction. Send or retrieve in seconds.</p>
+      </div>
+    </section>
+  </main>
 
   <footer class="footer">
-    <p>&copy; 2026 SecureTransfer. Your privacy is our priority.</p>
+    <div class="footer-inner">
+      <span>&copy; 2026 SecureTransfer</span>
+      <span>Ephemeral 24-hour message &amp; file vault</span>
+    </div>
   </footer>
 
-  <script src="theme.js"></script>
+  <script src="theme.js?v=3"></script>
+  <script>
+    const quickForm = document.getElementById('quickRetrieveForm');
+    const quickInput = document.getElementById('quickCodeInput');
+
+    quickInput.addEventListener('input', () => {
+      quickInput.value = quickInput.value.toLowerCase().replace(/\s/g, '');
+    });
+
+    quickForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const code = quickInput.value.trim().toLowerCase();
+      if (!code) {
+        quickInput.focus();
+        showToast('Enter a transfer code first', 'error');
+        return;
+      }
+      window.location.href = `/receive.html?code=${encodeURIComponent(code)}`;
+    });
+  </script>
 </body>
 </html>

@@ -5,235 +5,470 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>SecureTransfer — Send</title>
   <meta name="description" content="Send files and messages securely. Upload multiple files, add a message, and get a unique transfer code.">
-  <link rel="stylesheet" href="style.css">
+  <script>(function(){try{var t=localStorage.getItem('st-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+  <link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 
-  <!-- ── Navbar ── -->
   <header class="navbar">
-    <div class="navbar-content">
-      <a href="/" class="logo" style="text-decoration:none;">🔒 SecureTransfer</a>
-      <div class="nav-controls">
-        <nav class="nav-links">
-          <a href="/">Home</a>
-          <a href="/send.html" class="active">Send</a>
-          <a href="/receive.html">Receive</a>
-          <a href="/chat.html">Chat</a>
-        </nav>
-        <button id="themeToggle" aria-label="Toggle dark/light mode" title="Toggle theme">🌙</button>
-        <button id="menuToggle" aria-label="Open menu" aria-expanded="false">
-          <span class="hamburger-line"></span>
-          <span class="hamburger-line"></span>
-          <span class="hamburger-line"></span>
+    <div class="navbar-inner">
+      <a href="/" class="brand">
+        <span class="brand-mark">
+          <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="m9 12 2 2 4-4"/>
+          </svg>
+        </span>
+        <span>SecureTransfer</span>
+        <span class="brand-ttl">24h TTL</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="/">Home</a>
+        <a href="/send.html" class="active">Send</a>
+        <a href="/receive.html">Receive</a>
+        <a href="/chat.html">Chat</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button id="themeToggle" class="icon-btn" aria-label="Toggle theme" title="Toggle theme"></button>
+        <button id="menuToggle" class="icon-btn" aria-label="Open menu" aria-expanded="false">
+          <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="4" y1="7" x2="20" y2="7"/>
+            <line x1="4" y1="12" x2="20" y2="12"/>
+            <line x1="4" y1="17" x2="20" y2="17"/>
+          </svg>
         </button>
       </div>
     </div>
-    <nav class="mobile-menu" id="mobileMenu">
-      <a href="/">🏠 Home</a>
-      <a href="/send.html" class="active">📤 Send</a>
-      <a href="/receive.html">📥 Receive</a>
-      <a href="/chat.html">💬 Chat</a>
+
+    <nav class="mobile-menu" id="mobileMenu" aria-label="Mobile navigation">
+      <a href="/">Home</a>
+      <a href="/send.html" class="active">Send Transfer</a>
+      <a href="/receive.html">Receive Transfer</a>
+      <a href="/chat.html">Temporary Chat</a>
     </nav>
   </header>
 
-  <div class="container">
-    <main class="form-section">
-      <div class="form-container">
-        <h1>Send Securely</h1>
-        <p class="subtitle">Files and messages auto-expire after 24 hours. Multiple files are bundled into a ZIP.</p>
+  <main class="page-shell">
+    <div class="vault-card">
 
-        <form id="sendForm" class="transfer-form">
+      <div id="composeHeader" class="page-header">
+        <div class="eyebrow">
+          <svg class="icon icon-sm" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+          <span>New Transfer</span>
+        </div>
+        <h1 class="page-title">Send Files &amp; Message</h1>
+        <p class="page-subtitle">Add a secret note, attach files, or both. Everything expires automatically after 24 hours.</p>
+      </div>
 
-          <!-- Message Field -->
-          <div class="form-group">
-            <label for="message">Secret Message <span style="color:var(--text-muted);font-weight:500;">(optional)</span></label>
-            <textarea id="message" name="message" placeholder="Type your secure message here..."></textarea>
-            <span class="hint">💬 Visible only to the recipient.</span>
-          </div>
-
-          <!-- Multi-File Upload -->
-          <div class="form-group file-upload-wrapper">
-            <label>File Attachments <span style="color:var(--text-muted);font-weight:500;">(optional · max 100 MB total)</span></label>
-            <div class="file-upload-area" id="fileUploadArea">
-              <span class="file-upload-icon">📂</span>
-              <p id="fileDropLabel">Click to browse or drag &amp; drop files here</p>
-              <small>Multiple files supported — they'll be zipped automatically</small>
-              <input
-                type="file"
-                id="file"
-                name="files"
-                class="file-input"
-                multiple
-              >
-            </div>
-            <!-- Chip list of selected files -->
-            <div class="file-chip-list" id="fileChipList"></div>
-          </div>
-
-          <!-- Upload Progress Bar -->
-          <div class="progress-bar-wrapper" id="progressWrapper">
-            <div class="progress-bar" id="progressBar"></div>
-          </div>
-
-          <button type="submit" id="submitBtn" class="btn btn-primary btn-large">
-            🔒 Generate Transfer Code
-          </button>
-        </form>
-
-        <!-- ── Success Result ── -->
-        <div id="resultArea" class="success-section hidden">
-          <div class="success-badge">✅ Transfer Ready!</div>
-          <h3 style="font-size:1.4rem;font-weight:800;margin-bottom:var(--sp-xs);color:var(--text-main);">Share this code with the recipient</h3>
-          <p style="color:var(--text-muted);margin-bottom:var(--sp-md);">They'll enter it on the Receive page to access your transfer.</p>
-
-          <div class="code-display">
-            <div class="code-label">Your secure transfer code</div>
-            <div class="code-box">
-              <span class="transfer-code" id="transferCodeDisplay">···</span>
+      <form id="sendForm" class="form-stack">
+        <div class="workspace-split">
+          <div class="workspace-pane">
+            <div class="field field-grow">
+              <div class="field-label-row">
+                <label for="message" class="field-label">Secret Message</label>
+                <span class="field-meta mono" id="charCount">0 chars &middot; optional</span>
+              </div>
+              <textarea
+                id="message"
+                name="message"
+                class="textarea"
+                placeholder="Paste credentials, links, or a private note..."
+              ></textarea>
             </div>
           </div>
 
-          <div class="code-info" style="margin-bottom:var(--sp-md);">
-            ⚠️ This code expires and the data self-destructs in <strong>24 hours</strong>.
-          </div>
+          <div class="workspace-pane">
+            <div class="field field-grow">
+              <div class="field-label-row">
+                <span class="field-label">Attachments</span>
+                <span class="field-meta" id="zipIndicator">Optional &middot; max 100 MB</span>
+              </div>
 
-          <div style="text-align:center;">
-            <a href="/send.html" class="btn btn-secondary">📤 Send Another Transfer</a>
+              <div class="dropzone" id="fileUploadArea">
+                <input type="file" id="file" name="files" class="dropzone-input" multiple>
+                <div class="dropzone-icon">
+                  <svg class="icon icon-lg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/>
+                    <path d="M12 12v9"/><path d="m16 16-4-4-4 4"/>
+                  </svg>
+                </div>
+                <p class="dropzone-title" id="fileDropLabel">Click to browse or drag &amp; drop files</p>
+                <p class="dropzone-sub">Multiple files are automatically bundled into a ZIP</p>
+              </div>
+
+              <div id="capacityWrap" class="capacity-bar-wrap hidden">
+                <div class="capacity-head">
+                  <span id="capacitySummary" class="mono">0 B / 100 MB</span>
+                  <span id="zipBadge" class="zip-badge hidden">Auto-ZIP bundle</span>
+                </div>
+                <div class="capacity-track">
+                  <div id="capacityFill" class="capacity-fill"></div>
+                </div>
+              </div>
+
+              <div class="file-list" id="fileList"></div>
+            </div>
+
+            <div id="formError" class="banner banner-error hidden" role="alert">
+              <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+              </svg>
+              <span id="formErrorText"></span>
+            </div>
+
+            <div id="uploadPanel" class="upload-panel hidden">
+              <div class="upload-panel-top">
+                <span id="uploadStatusLabel">Uploading...</span>
+                <span id="uploadPercent" class="mono">0%</span>
+              </div>
+              <div class="progress-track">
+                <div id="progressBar" class="progress-fill"></div>
+              </div>
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                <span id="uploadBytesLabel" class="field-meta mono">0 B / 0 B</span>
+                <button type="button" id="cancelUploadBtn" class="btn btn-ghost btn-sm">Cancel</button>
+              </div>
+            </div>
+
+            <button type="submit" id="submitBtn" class="btn btn-primary btn-lg btn-block">
+              <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+              </svg>
+              <span>Generate Transfer Code</span>
+            </button>
+          </div>
+        </div>
+      </form>
+
+      <!-- ── Success Result ── -->
+      <section id="resultArea" class="result-panel hidden" aria-live="polite">
+        <div class="status-pill status-pill-success">
+          <svg class="icon icon-sm" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="20 6 9 17 4 12"/>
+          </svg>
+          <span>Transfer Ready</span>
+        </div>
+
+        <div>
+          <h2 class="page-title" style="font-size:1.5rem;">Share this transfer code</h2>
+          <p class="page-subtitle">The recipient can enter this code on the Receive page or open the direct link below.</p>
+        </div>
+
+        <div class="vault-code-box">
+          <span class="vault-code-label">Transfer Code</span>
+          <div class="vault-code-value" id="transferCodeDisplay">&middot;&middot;&middot;</div>
+          <div class="vault-code-actions">
+            <button type="button" id="copyCodeBtn" class="btn btn-primary btn-sm">
+              <svg class="icon icon-sm" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+              </svg>
+              <span>Copy Code</span>
+            </button>
+            <button type="button" id="copyLinkBtn" class="btn btn-secondary btn-sm">
+              <svg class="icon icon-sm" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+                <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+              </svg>
+              <span>Copy Direct Link</span>
+            </button>
           </div>
         </div>
 
-      </div>
-    </main>
-  </div>
+        <div class="banner">
+          <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+          </svg>
+          <span id="transferSummaryNote">This transfer and all attached files will automatically self-destruct in <strong>24 hours</strong>.</span>
+        </div>
+
+        <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+          <a href="/send.html" class="btn btn-secondary">Send Another Transfer</a>
+          <a id="openReceiveLink" href="/receive.html" class="btn btn-ghost">Preview Receive Page</a>
+        </div>
+      </section>
+
+    </div>
+  </main>
 
   <footer class="footer">
-    <p>&copy; 2026 SecureTransfer. Your privacy is our priority.</p>
+    <div class="footer-inner">
+      <span>&copy; 2026 SecureTransfer</span>
+      <span>Ephemeral 24-hour message &amp; file vault</span>
+    </div>
   </footer>
 
-  <script src="theme.js"></script>
+  <script src="theme.js?v=3"></script>
   <script>
-    // ── File management state ──
+    const MAX_BYTES = 100 * 1024 * 1024;
     let selectedFiles = [];
+    let activeXhr = null;
+    let generatedCode = '';
 
-    const fileInput      = document.getElementById('file');
-    const chipList       = document.getElementById('fileChipList');
-    const dropLabel      = document.getElementById('fileDropLabel');
-    const fileUploadArea = document.getElementById('fileUploadArea');
+    const messageEl       = document.getElementById('message');
+    const charCountEl     = document.getElementById('charCount');
+    const fileInput       = document.getElementById('file');
+    const fileUploadArea  = document.getElementById('fileUploadArea');
+    const fileDropLabel   = document.getElementById('fileDropLabel');
+    const fileListEl      = document.getElementById('fileList');
+    const capacityWrap    = document.getElementById('capacityWrap');
+    const capacitySummary = document.getElementById('capacitySummary');
+    const capacityFill    = document.getElementById('capacityFill');
+    const zipBadge        = document.getElementById('zipBadge');
 
-    // Re-build the chip display from selectedFiles array
-    function renderChips() {
-      chipList.innerHTML = '';
-      selectedFiles.forEach((file, i) => {
-        const chip = document.createElement('div');
-        chip.className = 'file-chip';
-        chip.innerHTML = `
-          <span title="${file.name}">📄 ${file.name}</span>
-          <button class="chip-remove" data-index="${i}" title="Remove">&times;</button>
-        `;
-        chipList.appendChild(chip);
+    const sendForm        = document.getElementById('sendForm');
+    const composeHeader   = document.getElementById('composeHeader');
+    const formError       = document.getElementById('formError');
+    const formErrorText   = document.getElementById('formErrorText');
+    const submitBtn       = document.getElementById('submitBtn');
+    const uploadPanel     = document.getElementById('uploadPanel');
+    const progressBar     = document.getElementById('progressBar');
+    const uploadPercent   = document.getElementById('uploadPercent');
+    const uploadStatus    = document.getElementById('uploadStatusLabel');
+    const uploadBytes     = document.getElementById('uploadBytesLabel');
+    const cancelUploadBtn = document.getElementById('cancelUploadBtn');
+
+    const resultArea      = document.getElementById('resultArea');
+    const codeDisplay     = document.getElementById('transferCodeDisplay');
+    const copyCodeBtn     = document.getElementById('copyCodeBtn');
+    const copyLinkBtn     = document.getElementById('copyLinkBtn');
+    const openReceiveLink = document.getElementById('openReceiveLink');
+
+    function formatBytes(bytes) {
+      if (bytes < 1024) return `${bytes} B`;
+      if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+      return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+    }
+
+    function showError(msg) {
+      formErrorText.textContent = msg;
+      formError.classList.remove('hidden');
+    }
+
+    function hideError() {
+      formError.classList.add('hidden');
+    }
+
+    messageEl.addEventListener('input', () => {
+      const len = messageEl.value.length;
+      charCountEl.textContent = `${len} char${len === 1 ? '' : 's'} · optional`;
+    });
+
+    function addFiles(files) {
+      hideError();
+      Array.from(files).forEach((nf) => {
+        const dup = selectedFiles.find((sf) => sf.name === nf.name && sf.size === nf.size);
+        if (!dup) selectedFiles.push(nf);
       });
-      // Update drop label
+      renderFiles();
+    }
+
+    function renderFiles() {
+      fileListEl.innerHTML = '';
+      let totalSize = 0;
+
+      selectedFiles.forEach((file, idx) => {
+        totalSize += file.size;
+
+        const row = document.createElement('div');
+        row.className = 'file-row';
+
+        const main = document.createElement('div');
+        main.className = 'file-row-main';
+
+        const iconWrap = document.createElement('span');
+        iconWrap.className = 'file-row-icon';
+        iconWrap.innerHTML = '<svg class="icon icon-sm" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>';
+
+        const info = document.createElement('div');
+        info.className = 'file-row-info';
+
+        const nameEl = document.createElement('div');
+        nameEl.className = 'file-row-name';
+        nameEl.textContent = file.name;
+        nameEl.title = file.name;
+
+        const sizeEl = document.createElement('div');
+        sizeEl.className = 'file-row-size';
+        sizeEl.textContent = formatBytes(file.size);
+
+        info.appendChild(nameEl);
+        info.appendChild(sizeEl);
+        main.appendChild(iconWrap);
+        main.appendChild(info);
+
+        const removeBtn = document.createElement('button');
+        removeBtn.type = 'button';
+        removeBtn.className = 'file-remove-btn';
+        removeBtn.title = 'Remove file';
+        removeBtn.setAttribute('aria-label', `Remove ${file.name}`);
+        removeBtn.innerHTML = '<svg class="icon icon-sm" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
+        removeBtn.addEventListener('click', () => {
+          selectedFiles.splice(idx, 1);
+          renderFiles();
+        });
+
+        row.appendChild(main);
+        row.appendChild(removeBtn);
+        fileListEl.appendChild(row);
+      });
+
       if (selectedFiles.length === 0) {
-        dropLabel.textContent = 'Click to browse or drag & drop files here';
-        fileUploadArea.querySelector('.file-upload-icon').textContent = '📂';
+        fileDropLabel.textContent = 'Click to browse or drag & drop files';
+        capacityWrap.classList.add('hidden');
       } else {
-        dropLabel.textContent = `${selectedFiles.length} file${selectedFiles.length > 1 ? 's' : ''} selected`;
-        fileUploadArea.querySelector('.file-upload-icon').textContent = '✅';
+        fileDropLabel.textContent = `${selectedFiles.length} file${selectedFiles.length > 1 ? 's' : ''} ready — drop more to add`;
+        capacityWrap.classList.remove('hidden');
+        capacitySummary.textContent = `${formatBytes(totalSize)} / 100 MB`;
+
+        const pct = Math.min((totalSize / MAX_BYTES) * 100, 100);
+        capacityFill.style.width = `${pct.toFixed(1)}%`;
+        capacityFill.classList.toggle('is-warn', totalSize > MAX_BYTES * 0.8 && totalSize <= MAX_BYTES);
+        capacityFill.classList.toggle('is-over', totalSize > MAX_BYTES);
+        zipBadge.classList.toggle('hidden', selectedFiles.length < 2);
       }
     }
 
-    // Chip remove button
-    chipList.addEventListener('click', (e) => {
-      const btn = e.target.closest('.chip-remove');
-      if (!btn) return;
-      const idx = parseInt(btn.dataset.index);
-      selectedFiles.splice(idx, 1);
-      renderChips();
-    });
-
-    // File input change
     fileInput.addEventListener('change', (e) => {
-      const newFiles = Array.from(e.target.files);
-      // Merge, avoid exact duplicates by name+size
-      newFiles.forEach(nf => {
-        const dup = selectedFiles.find(sf => sf.name === nf.name && sf.size === nf.size);
-        if (!dup) selectedFiles.push(nf);
-      });
-      renderChips();
-      // reset input so same file can be re-added after removal
+      addFiles(e.target.files);
       fileInput.value = '';
     });
 
-    // Drag & drop
     fileUploadArea.addEventListener('dragover', (e) => {
       e.preventDefault();
       fileUploadArea.classList.add('drag-over');
     });
+
     fileUploadArea.addEventListener('dragleave', () => {
       fileUploadArea.classList.remove('drag-over');
     });
+
     fileUploadArea.addEventListener('drop', (e) => {
       e.preventDefault();
       fileUploadArea.classList.remove('drag-over');
-      const dropped = Array.from(e.dataTransfer.files);
-      dropped.forEach(nf => {
-        const dup = selectedFiles.find(sf => sf.name === nf.name && sf.size === nf.size);
-        if (!dup) selectedFiles.push(nf);
-      });
-      renderChips();
+      addFiles(e.dataTransfer.files);
     });
 
-    // ── Form submit ──
-    document.getElementById('sendForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const btn         = document.getElementById('submitBtn');
-      const progressWrap = document.getElementById('progressWrapper');
-      const progressBar  = document.getElementById('progressBar');
-
-      btn.disabled = true;
-      btn.textContent = '⏳ Encrypting & Sending...';
-      progressWrap.classList.add('visible');
+    function resetSubmitUI() {
+      submitBtn.disabled = false;
+      uploadPanel.classList.add('hidden');
       progressBar.style.width = '0%';
+      uploadPercent.textContent = '0%';
+      activeXhr = null;
+    }
 
-      // Simulate progress (real upload progress requires XHR)
-      let pct = 0;
-      const progInterval = setInterval(() => {
-        pct = Math.min(pct + Math.random() * 15, 85);
-        progressBar.style.width = pct + '%';
-      }, 200);
+    cancelUploadBtn.addEventListener('click', () => {
+      if (activeXhr) {
+        activeXhr.abort();
+        resetSubmitUI();
+        showToast('Upload cancelled', 'error');
+      }
+    });
+
+    sendForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      hideError();
+
+      const msg = messageEl.value;
+      const totalSize = selectedFiles.reduce((acc, f) => acc + f.size, 0);
+
+      if (!msg.trim() && selectedFiles.length === 0) {
+        showError('Enter a message or attach at least one file before generating a code.');
+        return;
+      }
+
+      if (totalSize > MAX_BYTES) {
+        showError(`Total attachment size (${formatBytes(totalSize)}) exceeds the 100 MB limit.`);
+        return;
+      }
 
       const formData = new FormData();
-      const message = document.getElementById('message').value;
-      if (message) formData.append('message', message);
-      selectedFiles.forEach(f => formData.append('files', f));
+      if (msg) formData.append('message', msg);
+      selectedFiles.forEach((f) => formData.append('files', f));
 
-      try {
-        const res = await fetch('/api/send', { method: 'POST', body: formData });
-        clearInterval(progInterval);
-        progressBar.style.width = '100%';
+      submitBtn.disabled = true;
+      uploadPanel.classList.remove('hidden');
+      uploadStatus.textContent = selectedFiles.length > 0 ? 'Uploading & bundling...' : 'Saving message...';
+      progressBar.style.width = '0%';
+      uploadPercent.textContent = '0%';
+      uploadBytes.textContent = `0 B / ${formatBytes(totalSize || msg.length)}`;
 
-        if (res.ok) {
-          const data = await res.json();
-          setTimeout(() => {
-            progressWrap.classList.remove('visible');
-            document.getElementById('sendForm').classList.add('hidden');
-            document.getElementById('resultArea').classList.remove('hidden');
-            document.getElementById('transferCodeDisplay').textContent = data.transferCode;
-          }, 400);
-        } else {
-          const err = await res.json();
-          progressWrap.classList.remove('visible');
-          alert(err.detail || 'An error occurred while sending.');
-          btn.disabled = false;
-          btn.textContent = '🔒 Generate Transfer Code';
+      const xhr = new XMLHttpRequest();
+      activeXhr = xhr;
+      xhr.open('POST', '/api/send', true);
+
+      xhr.upload.onprogress = (ev) => {
+        if (ev.lengthComputable) {
+          const pct = Math.round((ev.loaded / ev.total) * 100);
+          progressBar.style.width = `${pct}%`;
+          uploadPercent.textContent = `${pct}%`;
+          uploadBytes.textContent = `${formatBytes(ev.loaded)} / ${formatBytes(ev.total)}`;
+          if (pct >= 100) {
+            uploadStatus.textContent = selectedFiles.length > 1 ? 'Bundling ZIP on server...' : 'Finalizing transfer...';
+          }
         }
-      } catch (error) {
-        clearInterval(progInterval);
-        progressWrap.classList.remove('visible');
-        alert('A network error occurred. Please try again.');
-        console.error(error);
-        btn.disabled = false;
-        btn.textContent = '🔒 Generate Transfer Code';
+      };
+
+      xhr.onload = () => {
+        if (xhr.status >= 200 && xhr.status < 300) {
+          try {
+            const data = JSON.parse(xhr.responseText);
+            generatedCode = data.transferCode;
+            progressBar.style.width = '100%';
+            uploadPercent.textContent = '100%';
+
+            setTimeout(() => {
+              composeHeader.classList.add('hidden');
+              sendForm.classList.add('hidden');
+              resultArea.classList.remove('hidden');
+              codeDisplay.textContent = generatedCode;
+              openReceiveLink.href = `/receive.html?code=${encodeURIComponent(generatedCode)}`;
+              activeXhr = null;
+            }, 200);
+          } catch (_) {
+            resetSubmitUI();
+            showError('Unexpected server response.');
+          }
+        } else {
+          resetSubmitUI();
+          try {
+            const err = JSON.parse(xhr.responseText);
+            showError(err.detail || 'Failed to create transfer.');
+          } catch (_) {
+            showError(`Upload failed (HTTP ${xhr.status}).`);
+          }
+        }
+      };
+
+      xhr.onerror = () => {
+        resetSubmitUI();
+        showError('Network error while uploading. Please check your connection and try again.');
+      };
+
+      xhr.send(formData);
+    });
+
+    copyCodeBtn.addEventListener('click', async () => {
+      if (!generatedCode) return;
+      try {
+        await copyText(generatedCode);
+        showToast(`Code "${generatedCode}" copied to clipboard`);
+      } catch (_) {
+        showToast('Unable to copy code', 'error');
+      }
+    });
+
+    copyLinkBtn.addEventListener('click', async () => {
+      if (!generatedCode) return;
+      const url = `${window.location.origin}/receive.html?code=${encodeURIComponent(generatedCode)}`;
+      try {
+        await copyText(url);
+        showToast('Direct receive link copied');
+      } catch (_) {
+        showToast('Unable to copy link', 'error');
       }
     });
   </script>

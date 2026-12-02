@@ -5,232 +5,329 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>SecureTransfer — Receive</title>
   <meta name="description" content="Enter your secure transfer code to retrieve files and messages.">
-  <link rel="stylesheet" href="style.css">
+  <script>(function(){try{var t=localStorage.getItem('st-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+  <link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 
-  <!-- ── Navbar ── -->
   <header class="navbar">
-    <div class="navbar-content">
-      <a href="/" class="logo" style="text-decoration:none;">🔒 SecureTransfer</a>
-      <div class="nav-controls">
-        <nav class="nav-links">
-          <a href="/">Home</a>
-          <a href="/send.html">Send</a>
-          <a href="/receive.html" class="active">Receive</a>
-          <a href="/chat.html">Chat</a>
-        </nav>
-        <button id="themeToggle" aria-label="Toggle dark/light mode" title="Toggle theme">🌙</button>
-        <button id="menuToggle" aria-label="Open menu" aria-expanded="false">
-          <span class="hamburger-line"></span>
-          <span class="hamburger-line"></span>
-          <span class="hamburger-line"></span>
+    <div class="navbar-inner">
+      <a href="/" class="brand">
+        <span class="brand-mark">
+          <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="m9 12 2 2 4-4"/>
+          </svg>
+        </span>
+        <span>SecureTransfer</span>
+        <span class="brand-ttl">24h TTL</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="/">Home</a>
+        <a href="/send.html">Send</a>
+        <a href="/receive.html" class="active">Receive</a>
+        <a href="/chat.html">Chat</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button id="themeToggle" class="icon-btn" aria-label="Toggle theme" title="Toggle theme"></button>
+        <button id="menuToggle" class="icon-btn" aria-label="Open menu" aria-expanded="false">
+          <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="4" y1="7" x2="20" y2="7"/>
+            <line x1="4" y1="12" x2="20" y2="12"/>
+            <line x1="4" y1="17" x2="20" y2="17"/>
+          </svg>
         </button>
       </div>
     </div>
-    <nav class="mobile-menu" id="mobileMenu">
-      <a href="/">🏠 Home</a>
-      <a href="/send.html">📤 Send</a>
-      <a href="/receive.html" class="active">📥 Receive</a>
-      <a href="/chat.html">💬 Chat</a>
+
+    <nav class="mobile-menu" id="mobileMenu" aria-label="Mobile navigation">
+      <a href="/">Home</a>
+      <a href="/send.html">Send Transfer</a>
+      <a href="/receive.html" class="active">Receive Transfer</a>
+      <a href="/chat.html">Temporary Chat</a>
     </nav>
   </header>
 
-  <div class="container">
-    <main class="form-section">
-      <div class="form-container">
-        <h1>Receive Transfer</h1>
-        <p class="subtitle">Enter your 3-character secure code to decrypt and retrieve your data.</p>
+  <main class="page-shell">
+    <div class="vault-card">
 
-        <form id="receiveForm" class="transfer-form">
-          <div class="form-group">
-            <label for="code">Transfer Code</label>
-            <input
-              type="text"
-              id="code"
-              name="code"
-              placeholder="e.g. ab4"
-              required
-              autocomplete="off"
-              autocorrect="off"
-              autocapitalize="none"
-              spellcheck="false"
-              maxlength="8"
-              style="font-family:monospace;font-size:1.5rem;font-weight:800;letter-spacing:4px;text-align:center;text-transform:lowercase;"
-            >
-            <span class="hint">🔑 Enter the code exactly as provided by the sender.</span>
-          </div>
+      <div id="lookupHeader" class="page-header">
+        <div class="eyebrow">
+          <svg class="icon icon-sm" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          <span>Retrieve Transfer</span>
+        </div>
+        <h1 class="page-title">Unlock with Transfer Code</h1>
+        <p class="page-subtitle">Enter the code shared by the sender to view the message and download files.</p>
+      </div>
 
-          <button type="submit" id="submitBtn" class="btn btn-primary btn-large">
-            🔓 Retrieve Transfer
-          </button>
-        </form>
-
-        <!-- Error display -->
-        <div id="errorArea" class="error-block hidden" style="margin-top:var(--sp-md);">
-          <span id="errorText"></span>
+      <form id="receiveForm" class="form-stack" style="justify-content:center; max-width:560px; width:100%; margin:auto;">
+        <div class="field">
+          <label for="code" class="field-label">Transfer Code</label>
+          <input
+            type="text"
+            id="code"
+            name="code"
+            class="input code-input"
+            placeholder="ab4"
+            required
+            autocomplete="off"
+            autocorrect="off"
+            autocapitalize="none"
+            spellcheck="false"
+            maxlength="12"
+            autofocus
+          >
+          <span class="field-hint">
+            <svg class="icon icon-sm" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m21 2-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0 3 3L22 7l-3-3m-3.5 3.5L19 4"/>
+            </svg>
+            <span>Codes are case-insensitive and expire after 24 hours.</span>
+          </span>
         </div>
 
-        <!-- Result area -->
-        <div id="resultArea" class="content-section hidden">
+        <button type="submit" id="submitBtn" class="btn btn-primary btn-lg btn-block">
+          <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/>
+          </svg>
+          <span>Retrieve Transfer</span>
+        </button>
+      </form>
 
-          <!-- Message card -->
-          <div id="messageContainer" class="message-card hidden">
-            <h2>💬 Secure Message</h2>
-            <div class="message-content">
-              <p id="messageContent" style="white-space:pre-wrap;"></p>
+      <div id="errorArea" class="banner banner-error hidden" style="margin-top:18px;" role="alert">
+        <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+        </svg>
+        <div class="banner-content">
+          <span id="errorText"></span>
+          <a id="chatRedirectBtn" href="/chat.html" class="btn btn-primary btn-sm hidden" style="align-self:flex-start;">
+            Open in Temporary Chat
+          </a>
+        </div>
+      </div>
+
+      <!-- ── Retrieved Result ── -->
+      <section id="resultArea" class="output-stack hidden" aria-live="polite">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+          <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+            <div class="status-pill status-pill-success" style="margin:0;">
+              <svg class="icon icon-sm" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="20 6 9 17 4 12"/>
+              </svg>
+              <span>Transfer Unlocked</span>
             </div>
-            <button id="copyMsgBtn" class="btn btn-secondary" style="margin-top:var(--sp-md);display:inline-flex;align-items:center;gap:8px;" onclick="copyMessage()">
-              <span id="copyIcon">📋</span> <span id="copyLabel">Copy Message</span>
-            </button>
+            <span class="field-meta mono">Code: <strong id="activeCodeLabel"></strong></span>
+          </div>
+          <a href="/receive.html" class="btn btn-secondary btn-sm">Retrieve Another Transfer</a>
+        </div>
+
+        <div id="outputGrid" class="output-grid">
+          <div id="messageContainer" class="output-card hidden">
+            <div class="output-card-head">
+              <span class="output-card-title">
+                <svg class="icon icon-sm" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/>
+                </svg>
+                <span>Message</span>
+              </span>
+              <div style="display:flex; gap:6px;">
+                <button type="button" id="toggleMonoBtn" class="btn btn-ghost btn-sm mono" title="Toggle monospace font">Mono</button>
+                <button type="button" id="copyMsgBtn" class="btn btn-secondary btn-sm">
+                  <svg class="icon icon-sm" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                  </svg>
+                  <span>Copy</span>
+                </button>
+              </div>
+            </div>
+            <pre id="messageContent" class="message-pre"></pre>
           </div>
 
-          <!-- File card -->
-          <div id="fileContainer" class="file-card hidden">
-            <h2>📦 File Attachment</h2>
-            <div class="file-item">
-              <div class="file-icon" id="fileIconDisplay">📄</div>
-              <div class="file-details">
-                <div class="file-name" id="fileName"></div>
-                <div class="file-size" id="fileSize"></div>
-                <div id="fileCountDisplay" style="margin-top:4px;"></div>
+          <div id="fileContainer" class="output-card hidden">
+            <div class="output-card-head">
+              <span class="output-card-title">
+                <svg class="icon icon-sm" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/>
+                </svg>
+                <span>Attachment</span>
+              </span>
+              <span id="fileCountBadge" class="zip-badge hidden"></span>
+            </div>
+
+            <div class="download-card-body">
+              <div class="download-file-meta">
+                <div class="download-file-icon" id="fileIconDisplay">
+                  <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/>
+                  </svg>
+                </div>
+                <div class="file-row-info">
+                  <div class="file-row-name" id="fileName"></div>
+                  <div class="file-row-size" id="fileSize"></div>
+                </div>
               </div>
-              <a id="downloadLink" class="btn btn-secondary" href="#" target="_blank" style="flex-shrink:0;">
-                ⬇️ Download
+              <a id="downloadLink" class="btn btn-primary btn-sm" href="#" download>
+                <svg class="icon icon-sm" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+                </svg>
+                <span>Download</span>
               </a>
             </div>
           </div>
-
-          <div style="margin-top:var(--sp-lg);text-align:center;">
-            <a href="/receive.html" class="btn btn-primary">🔄 Retrieve Another Transfer</a>
-          </div>
         </div>
 
-      </div>
-    </main>
-  </div>
+        <div id="emptyTransferNotice" class="banner hidden">
+          <span>This transfer has no message or file attachments.</span>
+        </div>
+      </section>
+
+    </div>
+  </main>
 
   <footer class="footer">
-    <p>&copy; 2026 SecureTransfer. Your privacy is our priority.</p>
+    <div class="footer-inner">
+      <span>&copy; 2026 SecureTransfer</span>
+      <span>Ephemeral 24-hour message &amp; file vault</span>
+    </div>
   </footer>
 
-  <script src="theme.js"></script>
+  <script src="theme.js?v=3"></script>
   <script>
-    // Auto-lowercase and strip spaces from code input
-    const codeInput = document.getElementById('code');
+    const codeInput           = document.getElementById('code');
+    const receiveForm         = document.getElementById('receiveForm');
+    const lookupHeader        = document.getElementById('lookupHeader');
+    const submitBtn           = document.getElementById('submitBtn');
+    const errorArea           = document.getElementById('errorArea');
+    const errorText           = document.getElementById('errorText');
+    const chatRedirectBtn     = document.getElementById('chatRedirectBtn');
+    const resultArea          = document.getElementById('resultArea');
+    const outputGrid          = document.getElementById('outputGrid');
+    const activeCodeLabel     = document.getElementById('activeCodeLabel');
+    const msgContainer        = document.getElementById('messageContainer');
+    const msgContent          = document.getElementById('messageContent');
+    const copyMsgBtn          = document.getElementById('copyMsgBtn');
+    const toggleMonoBtn       = document.getElementById('toggleMonoBtn');
+    const fileContainer       = document.getElementById('fileContainer');
+    const fileCountBadge      = document.getElementById('fileCountBadge');
+    const fileNameEl          = document.getElementById('fileName');
+    const fileSizeEl          = document.getElementById('fileSize');
+    const downloadLink        = document.getElementById('downloadLink');
+    const emptyTransferNotice = document.getElementById('emptyTransferNotice');
+
     codeInput.addEventListener('input', () => {
       const cursor = codeInput.selectionStart;
       codeInput.value = codeInput.value.toLowerCase().replace(/\s/g, '');
       codeInput.setSelectionRange(cursor, cursor);
     });
 
-    document.getElementById('receiveForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const btn        = document.getElementById('submitBtn');
-      const code       = codeInput.value.trim();
-      const resultArea = document.getElementById('resultArea');
-      const errorArea  = document.getElementById('errorArea');
-      const errorText  = document.getElementById('errorText');
-
-      btn.disabled = true;
-      btn.textContent = '⏳ Decrypting...';
+    async function retrieveByCode(code) {
+      if (!code) return;
+      submitBtn.disabled = true;
+      submitBtn.querySelector('span').textContent = 'Retrieving...';
       errorArea.classList.add('hidden');
-      resultArea.classList.add('hidden');
+      chatRedirectBtn.classList.add('hidden');
 
       try {
-        const res  = await fetch(`/api/receive/${code}`);
+        const res = await fetch(`/api/receive/${encodeURIComponent(code)}`);
         const data = await res.json();
 
         if (res.ok) {
-          document.getElementById('receiveForm').classList.add('hidden');
+          lookupHeader.classList.add('hidden');
+          receiveForm.classList.add('hidden');
           resultArea.classList.remove('hidden');
+          activeCodeLabel.textContent = code;
 
-          // Message
-          const msgContainer = document.getElementById('messageContainer');
+          let hasAnything = false;
+
           if (data.message) {
+            hasAnything = true;
             msgContainer.classList.remove('hidden');
-            document.getElementById('messageContent').textContent = data.message;
+            msgContent.textContent = data.message;
           } else {
             msgContainer.classList.add('hidden');
           }
 
-          // File
-          const fileContainer = document.getElementById('fileContainer');
           if (data.hasFile) {
+            hasAnything = true;
             fileContainer.classList.remove('hidden');
+            fileNameEl.textContent = data.fileName || 'File';
+            fileSizeEl.textContent = data.fileSize || '';
+            downloadLink.href = data.downloadUrl;
 
-            // Show zip icon for multi-file bundles
-            const isZip = data.fileName && data.fileName.endsWith('.zip');
-            document.getElementById('fileIconDisplay').textContent = isZip ? '🗜️' : '📄';
-            document.getElementById('fileName').textContent = data.fileName || 'File';
-            document.getElementById('fileSize').textContent = data.fileSize || '';
-            document.getElementById('downloadLink').href = data.downloadUrl;
-
-            // File count badge
-            const countEl = document.getElementById('fileCountDisplay');
             if (data.fileCount && data.fileCount > 1) {
-              countEl.innerHTML = `<span class="file-count-badge">📦 ${data.fileCount} files bundled</span>`;
+              fileCountBadge.textContent = `${data.fileCount} files zipped`;
+              fileCountBadge.classList.remove('hidden');
             } else {
-              countEl.innerHTML = '';
+              fileCountBadge.classList.add('hidden');
             }
           } else {
             fileContainer.classList.add('hidden');
           }
+
+          outputGrid.classList.toggle('has-both', Boolean(data.message && data.hasFile));
+          emptyTransferNotice.classList.toggle('hidden', hasAnything);
         } else {
-          const msg = data.error === 'Code expired'
-            ? '⏰ This transfer code has expired and the data has been deleted.'
-            : data.error === 'Invalid code'
-            ? '❌ Transfer code not found. Please check the code and try again.'
-            : (data.error || 'Failed to retrieve transfer.');
+          let msg = data.error || 'Failed to retrieve transfer.';
+          if (data.error === 'Code expired') {
+            msg = 'This transfer code has expired and the data has been deleted.';
+          } else if (data.error === 'Invalid code') {
+            msg = 'Transfer code not found. Double-check the characters and try again.';
+          }
+
           errorText.textContent = msg;
           errorArea.classList.remove('hidden');
-          btn.disabled = false;
-          btn.textContent = '🔓 Retrieve Transfer';
+
+          if (data.isChat) {
+            chatRedirectBtn.href = `/chat.html?code=${encodeURIComponent(code)}`;
+            chatRedirectBtn.classList.remove('hidden');
+          }
+
+          submitBtn.disabled = false;
+          submitBtn.querySelector('span').textContent = 'Retrieve Transfer';
         }
-      } catch (error) {
-        errorText.textContent = '🌐 A network error occurred. Please check your connection.';
+      } catch (_) {
+        errorText.textContent = 'Network error occurred. Please check your connection.';
         errorArea.classList.remove('hidden');
-        btn.disabled = false;
-        btn.textContent = '🔓 Retrieve Transfer';
+        submitBtn.disabled = false;
+        submitBtn.querySelector('span').textContent = 'Retrieve Transfer';
+      }
+    }
+
+    receiveForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      retrieveByCode(codeInput.value.trim().toLowerCase());
+    });
+
+    copyMsgBtn.addEventListener('click', async () => {
+      try {
+        await copyText(msgContent.textContent);
+        showToast('Message copied to clipboard');
+      } catch (_) {
+        showToast('Unable to copy message', 'error');
       }
     });
 
-    // ── Copy message to clipboard ──
-    async function copyMessage() {
-      const text = document.getElementById('messageContent').textContent;
-      const btn  = document.getElementById('copyMsgBtn');
-      const icon = document.getElementById('copyIcon');
-      const label = document.getElementById('copyLabel');
+    toggleMonoBtn.addEventListener('click', () => {
+      const isMono = msgContent.classList.toggle('is-mono');
+      toggleMonoBtn.classList.toggle('btn-secondary', isMono);
+      toggleMonoBtn.classList.toggle('btn-ghost', !isMono);
+    });
 
-      try {
-        await navigator.clipboard.writeText(text);
-        icon.textContent  = '✅';
-        label.textContent = 'Copied!';
-        btn.style.borderColor = 'var(--success)';
-        btn.style.color       = 'var(--success)';
-      } catch {
-        // Fallback for older browsers / insecure contexts
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        ta.style.position = 'fixed';
-        ta.style.opacity  = '0';
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand('copy');
-        document.body.removeChild(ta);
-        icon.textContent  = '✅';
-        label.textContent = 'Copied!';
-        btn.style.borderColor = 'var(--success)';
-        btn.style.color       = 'var(--success)';
+    // Auto-populate and fetch if ?code= is passed in URL
+    window.addEventListener('DOMContentLoaded', () => {
+      const params = new URLSearchParams(window.location.search);
+      const urlCode = params.get('code');
+      if (urlCode) {
+        const clean = urlCode.trim().toLowerCase().replace(/\s/g, '');
+        if (clean) {
+          codeInput.value = clean;
+          retrieveByCode(clean);
+        }
       }
-
-      setTimeout(() => {
-        icon.textContent  = '📋';
-        label.textContent = 'Copy Message';
-        btn.style.borderColor = '';
-        btn.style.color       = '';
-      }, 2000);
-    }
+    });
   </script>
 </body>
 </html>
