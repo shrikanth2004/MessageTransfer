@@ -6,7 +6,7 @@
   <title>SecureTransfer — Temporary Message &amp; File Vault</title>
   <meta name="description" content="Share files and messages securely with a unique transfer code. Auto-expires in 24 hours. No registration required.">
   <script>(function(){try{var t=localStorage.getItem('st-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
-  <link rel="stylesheet" href="style.css?v=4">
+  <link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
 
@@ -25,9 +25,9 @@
 
       <nav class="nav-links" aria-label="Main navigation">
         <a href="/" class="active">Home</a>
-        <a href="/send.html">Send</a>
-        <a href="/receive.html">Receive</a>
-        <a href="/chat.html">Chat</a>
+        <a href="/send">Send</a>
+        <a href="/receive">Receive</a>
+        <a href="/chat">Chat</a>
       </nav>
 
       <div class="nav-actions">
@@ -44,9 +44,9 @@
 
     <nav class="mobile-menu" id="mobileMenu" aria-label="Mobile navigation">
       <a href="/" class="active">Home</a>
-      <a href="/send.html">Send Transfer</a>
-      <a href="/receive.html">Receive Transfer</a>
-      <a href="/chat.html">Temporary Chat</a>
+      <a href="/send">Send Transfer</a>
+      <a href="/receive">Receive Transfer</a>
+      <a href="/chat">Temporary Chat</a>
     </nav>
   </header>
 
@@ -74,8 +74,8 @@
           id="quickCodeInput"
           class="quick-retrieve-input"
           type="text"
-          maxlength="12"
-          placeholder="Have a code? Enter it (e.g. ab4)"
+          maxlength="24"
+          placeholder="Have a code? Enter it (e.g. ab4 or custom)"
           aria-label="Enter transfer code"
           autocorrect="off"
           autocapitalize="none"
@@ -86,7 +86,7 @@
     </section>
 
     <section class="action-grid" aria-label="Transfer modes">
-      <a href="/send.html" class="action-card">
+      <a href="/send" class="action-card">
         <div class="action-card-icon">
           <svg class="icon icon-lg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
@@ -104,7 +104,7 @@
         </span>
       </a>
 
-      <a href="/receive.html" class="action-card is-success">
+      <a href="/receive" class="action-card is-success">
         <div class="action-card-icon">
           <svg class="icon icon-lg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
@@ -122,7 +122,7 @@
         </span>
       </a>
 
-      <a href="/chat.html" class="action-card is-accent">
+      <a href="/chat" class="action-card is-accent">
         <div class="action-card-icon">
           <svg class="icon icon-lg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
@@ -208,7 +208,7 @@
         showToast('Enter a transfer code first', 'error');
         return;
       }
-      window.location.href = `/receive.html?code=${encodeURIComponent(code)}`;
+      window.location.href = `/receive?code=${encodeURIComponent(code)}`;
     });
   </script>
 </body>

@@ -4,9 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>SecureTransfer — Receive</title>
-  <meta name="description" content="Enter your secure transfer code to retrieve files and messages.">
+  <meta name="description" content="Enter your transfer code to preview images or PDFs, read messages, and download files.">
   <script>(function(){try{var t=localStorage.getItem('st-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
-  <link rel="stylesheet" href="style.css?v=4">
+  <link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
 
@@ -25,9 +25,9 @@
 
       <nav class="nav-links" aria-label="Main navigation">
         <a href="/">Home</a>
-        <a href="/send.html">Send</a>
-        <a href="/receive.html" class="active">Receive</a>
-        <a href="/chat.html">Chat</a>
+        <a href="/send">Send</a>
+        <a href="/receive" class="active">Receive</a>
+        <a href="/chat">Chat</a>
       </nav>
 
       <div class="nav-actions">
@@ -44,9 +44,9 @@
 
     <nav class="mobile-menu" id="mobileMenu" aria-label="Mobile navigation">
       <a href="/">Home</a>
-      <a href="/send.html">Send Transfer</a>
-      <a href="/receive.html" class="active">Receive Transfer</a>
-      <a href="/chat.html">Temporary Chat</a>
+      <a href="/send">Send Transfer</a>
+      <a href="/receive" class="active">Receive Transfer</a>
+      <a href="/chat">Temporary Chat</a>
     </nav>
   </header>
 
@@ -61,7 +61,7 @@
           <span>Retrieve Transfer</span>
         </div>
         <h1 class="page-title">Unlock with Transfer Code</h1>
-        <p class="page-subtitle">Enter the code shared by the sender to view the message and download files.</p>
+        <p class="page-subtitle">Enter the 3-character or custom code shared by the sender to view messages and preview files.</p>
       </div>
 
       <form id="receiveForm" class="form-stack" style="justify-content:center; max-width:560px; width:100%; margin:auto;">
@@ -78,7 +78,7 @@
             autocorrect="off"
             autocapitalize="none"
             spellcheck="false"
-            maxlength="12"
+            maxlength="24"
             autofocus
           >
           <span class="field-hint">
@@ -95,19 +95,19 @@
           </svg>
           <span>Retrieve Transfer</span>
         </button>
-      </form>
 
-      <div id="errorArea" class="banner banner-error hidden" style="margin-top:18px;" role="alert">
-        <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
-        </svg>
-        <div class="banner-content">
-          <span id="errorText"></span>
-          <a id="chatRedirectBtn" href="/chat.html" class="btn btn-primary btn-sm hidden" style="align-self:flex-start;">
-            Open in Temporary Chat
-          </a>
+        <div id="errorArea" class="banner banner-error hidden" role="alert">
+          <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+          </svg>
+          <div class="banner-content">
+            <span id="errorText"></span>
+            <a id="chatRedirectBtn" href="/chat" class="btn btn-primary btn-sm hidden" style="align-self:flex-start;">
+              Open in Temporary Chat
+            </a>
+          </div>
         </div>
-      </div>
+      </form>
 
       <!-- ── Retrieved Result ── -->
       <section id="resultArea" class="output-stack hidden" aria-live="polite">
@@ -121,7 +121,7 @@
             </div>
             <span class="field-meta mono">Code: <strong id="activeCodeLabel"></strong></span>
           </div>
-          <a href="/receive.html" class="btn btn-secondary btn-sm">Retrieve Another Transfer</a>
+          <a href="/receive" class="btn btn-secondary btn-sm">Retrieve Another Transfer</a>
         </div>
 
         <div id="outputGrid" class="output-grid">
@@ -166,7 +166,10 @@
                 </div>
                 <div class="file-row-info">
                   <div class="file-row-name" id="fileName"></div>
-                  <div class="file-row-size" id="fileSize"></div>
+                  <div class="file-meta-pills">
+                    <span class="file-type-pill" id="fileTypeLabel">File</span>
+                    <span class="file-row-size" id="fileSize"></span>
+                  </div>
                 </div>
               </div>
               <a id="downloadLink" class="btn btn-primary btn-sm" href="#" download>
@@ -175,6 +178,32 @@
                 </svg>
                 <span>Download</span>
               </a>
+            </div>
+
+            <!-- Image Thumbnail Preview -->
+            <div id="imagePreviewBox" class="preview-frame hidden">
+              <div class="preview-frame-head">
+                <span>Image Thumbnail Preview</span>
+                <button type="button" id="expandImgBtn" class="btn btn-ghost btn-sm">Full View</button>
+              </div>
+              <div class="preview-image-wrap" id="imagePreviewTrigger">
+                <img id="previewImageEl" class="preview-image" src="" alt="File thumbnail preview">
+              </div>
+            </div>
+
+            <!-- PDF Inline Preview -->
+            <div id="pdfPreviewBox" class="preview-frame hidden">
+              <div class="preview-frame-head">
+                <span>PDF Document Preview</span>
+                <a id="openPdfTabLink" href="#" target="_blank" rel="noopener" class="btn btn-ghost btn-sm">Open in Tab</a>
+              </div>
+              <iframe id="previewPdfEl" class="preview-pdf" title="PDF preview"></iframe>
+            </div>
+
+            <!-- ZIP Bundled File List -->
+            <div id="zipManifestBox" class="manifest-list hidden">
+              <span class="manifest-title">Files inside ZIP</span>
+              <ul id="zipManifestItems" class="manifest-items"></ul>
             </div>
           </div>
         </div>
@@ -186,6 +215,16 @@
 
     </div>
   </main>
+
+  <!-- Image Lightbox Modal -->
+  <div id="imageLightbox" class="lightbox-backdrop hidden" role="dialog" aria-modal="true" aria-label="Full image preview">
+    <button type="button" id="closeLightboxBtn" class="lightbox-close" aria-label="Close preview">
+      <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+      </svg>
+    </button>
+    <img id="lightboxImg" class="lightbox-img" src="" alt="Expanded file preview">
+  </div>
 
   <footer class="footer">
     <div class="footer-inner">
@@ -213,14 +252,52 @@
     const fileContainer       = document.getElementById('fileContainer');
     const fileCountBadge      = document.getElementById('fileCountBadge');
     const fileNameEl          = document.getElementById('fileName');
+    const fileTypeLabel       = document.getElementById('fileTypeLabel');
     const fileSizeEl          = document.getElementById('fileSize');
     const downloadLink        = document.getElementById('downloadLink');
     const emptyTransferNotice = document.getElementById('emptyTransferNotice');
 
+    const imagePreviewBox     = document.getElementById('imagePreviewBox');
+    const imagePreviewTrigger = document.getElementById('imagePreviewTrigger');
+    const expandImgBtn        = document.getElementById('expandImgBtn');
+    const previewImageEl      = document.getElementById('previewImageEl');
+    const pdfPreviewBox       = document.getElementById('pdfPreviewBox');
+    const previewPdfEl        = document.getElementById('previewPdfEl');
+    const openPdfTabLink      = document.getElementById('openPdfTabLink');
+    const zipManifestBox      = document.getElementById('zipManifestBox');
+    const zipManifestItems    = document.getElementById('zipManifestItems');
+
+    const imageLightbox       = document.getElementById('imageLightbox');
+    const lightboxImg         = document.getElementById('lightboxImg');
+    const closeLightboxBtn    = document.getElementById('closeLightboxBtn');
+
     codeInput.addEventListener('input', () => {
       const cursor = codeInput.selectionStart;
-      codeInput.value = codeInput.value.toLowerCase().replace(/\s/g, '');
+      const clean = codeInput.value.toLowerCase().replace(/\s/g, '');
+      codeInput.value = clean;
       codeInput.setSelectionRange(cursor, cursor);
+      codeInput.style.letterSpacing = clean.length > 6 ? '0.1em' : '0.35em';
+    });
+
+    function openLightbox(src, alt) {
+      lightboxImg.src = src;
+      lightboxImg.alt = alt || 'Expanded preview';
+      imageLightbox.classList.remove('hidden');
+    }
+
+    function closeLightbox() {
+      imageLightbox.classList.add('hidden');
+      lightboxImg.src = '';
+    }
+
+    closeLightboxBtn.addEventListener('click', closeLightbox);
+    imageLightbox.addEventListener('click', (e) => {
+      if (e.target === imageLightbox) closeLightbox();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !imageLightbox.classList.contains('hidden')) {
+        closeLightbox();
+      }
     });
 
     async function retrieveByCode(code) {
@@ -250,10 +327,15 @@
             msgContainer.classList.add('hidden');
           }
 
+          imagePreviewBox.classList.add('hidden');
+          pdfPreviewBox.classList.add('hidden');
+          zipManifestBox.classList.add('hidden');
+
           if (data.hasFile) {
             hasAnything = true;
             fileContainer.classList.remove('hidden');
             fileNameEl.textContent = data.fileName || 'File';
+            fileTypeLabel.textContent = data.fileType || data.mimeType || 'File';
             fileSizeEl.textContent = data.fileSize || '';
             downloadLink.href = data.downloadUrl;
 
@@ -262,6 +344,36 @@
               fileCountBadge.classList.remove('hidden');
             } else {
               fileCountBadge.classList.add('hidden');
+            }
+
+            const mime = (data.mimeType || '').toLowerCase();
+            const inlineUrl = data.previewUrl || `${data.downloadUrl}?inline=1`;
+
+            if (data.previewable && mime.startsWith('image/')) {
+              previewImageEl.src = inlineUrl;
+              previewImageEl.alt = data.fileName || 'Image preview';
+              imagePreviewBox.classList.remove('hidden');
+
+              const triggerZoom = () => openLightbox(inlineUrl, data.fileName);
+              imagePreviewTrigger.onclick = triggerZoom;
+              expandImgBtn.onclick = triggerZoom;
+            } else if (data.previewable && mime === 'application/pdf') {
+              previewPdfEl.src = `${inlineUrl}#view=FitH`;
+              openPdfTabLink.href = inlineUrl;
+              pdfPreviewBox.classList.remove('hidden');
+            }
+
+            if (Array.isArray(data.fileNames) && data.fileNames.length > 1) {
+              zipManifestItems.innerHTML = '';
+              data.fileNames.forEach((name) => {
+                const li = document.createElement('li');
+                li.innerHTML = '<svg class="icon icon-sm" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>';
+                const span = document.createElement('span');
+                span.textContent = name;
+                li.appendChild(span);
+                zipManifestItems.appendChild(li);
+              });
+              zipManifestBox.classList.remove('hidden');
             }
           } else {
             fileContainer.classList.add('hidden');
@@ -281,7 +393,7 @@
           errorArea.classList.remove('hidden');
 
           if (data.isChat) {
-            chatRedirectBtn.href = `/chat.html?code=${encodeURIComponent(code)}`;
+            chatRedirectBtn.href = `/chat?code=${encodeURIComponent(code)}`;
             chatRedirectBtn.classList.remove('hidden');
           }
 
@@ -324,6 +436,7 @@
         const clean = urlCode.trim().toLowerCase().replace(/\s/g, '');
         if (clean) {
           codeInput.value = clean;
+          codeInput.style.letterSpacing = clean.length > 6 ? '0.1em' : '0.35em';
           retrieveByCode(clean);
         }
       }

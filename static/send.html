@@ -4,9 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>SecureTransfer — Send</title>
-  <meta name="description" content="Send files and messages securely. Upload multiple files, add a message, and get a unique transfer code.">
+  <meta name="description" content="Send files and messages securely. Upload multiple files, add a message, choose a custom code, and share via QR.">
   <script>(function(){try{var t=localStorage.getItem('st-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
-  <link rel="stylesheet" href="style.css?v=4">
+  <link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
 
@@ -25,9 +25,9 @@
 
       <nav class="nav-links" aria-label="Main navigation">
         <a href="/">Home</a>
-        <a href="/send.html" class="active">Send</a>
-        <a href="/receive.html">Receive</a>
-        <a href="/chat.html">Chat</a>
+        <a href="/send" class="active">Send</a>
+        <a href="/receive">Receive</a>
+        <a href="/chat">Chat</a>
       </nav>
 
       <div class="nav-actions">
@@ -44,9 +44,9 @@
 
     <nav class="mobile-menu" id="mobileMenu" aria-label="Mobile navigation">
       <a href="/">Home</a>
-      <a href="/send.html" class="active">Send Transfer</a>
-      <a href="/receive.html">Receive Transfer</a>
-      <a href="/chat.html">Temporary Chat</a>
+      <a href="/send" class="active">Send Transfer</a>
+      <a href="/receive">Receive Transfer</a>
+      <a href="/chat">Temporary Chat</a>
     </nav>
   </header>
 
@@ -61,7 +61,7 @@
           <span>New Transfer</span>
         </div>
         <h1 class="page-title">Send Files &amp; Message</h1>
-        <p class="page-subtitle">Add a secret note, attach files, or both. Everything expires automatically after 24 hours.</p>
+        <p class="page-subtitle">Add a secret note, attach files, optionally pick a custom transfer code, and share via code or QR.</p>
       </div>
 
       <form id="sendForm" class="form-stack">
@@ -78,6 +78,28 @@
                 class="textarea"
                 placeholder="Paste credentials, links, or a private note..."
               ></textarea>
+            </div>
+
+            <div class="field custom-code-wrap">
+              <div class="field-label-row">
+                <label for="customCode" class="field-label">Custom Transfer Code</label>
+                <span id="codeCheckPill" class="code-check-pill">Auto 3-char if blank</span>
+              </div>
+              <div class="custom-code-input-row">
+                <input
+                  type="text"
+                  id="customCode"
+                  name="customCode"
+                  class="input custom-code-input"
+                  maxlength="24"
+                  placeholder="e.g. team-docs (optional)"
+                  autocomplete="off"
+                  autocorrect="off"
+                  autocapitalize="none"
+                  spellcheck="false"
+                >
+              </div>
+              <span class="field-hint" id="customCodeHint">3–24 characters: a-z, 0-9, hyphen (-) or underscore (_).</span>
             </div>
           </div>
 
@@ -144,7 +166,7 @@
         </div>
       </form>
 
-      <!-- ── Success Result ── -->
+      <!-- ── Success Result with QR Sharing ── -->
       <section id="resultArea" class="result-panel hidden" aria-live="polite">
         <div class="status-pill status-pill-success">
           <svg class="icon icon-sm" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -154,40 +176,54 @@
         </div>
 
         <div>
-          <h2 class="page-title" style="font-size:1.5rem;">Share this transfer code</h2>
-          <p class="page-subtitle">The recipient can enter this code on the Receive page or open the direct link below.</p>
+          <h2 class="page-title" style="font-size:1.6rem;">Share code or scan QR</h2>
+          <p class="page-subtitle">Scan with any mobile camera to open the Receive page directly, or share the code below.</p>
         </div>
 
-        <div class="vault-code-box">
-          <span class="vault-code-label">Transfer Code</span>
-          <div class="vault-code-value" id="transferCodeDisplay">&middot;&middot;&middot;</div>
-          <div class="vault-code-actions">
-            <button type="button" id="copyCodeBtn" class="btn btn-primary btn-sm">
+        <div class="result-share-grid">
+          <div class="vault-code-box">
+            <span class="vault-code-label">Transfer Code</span>
+            <div class="vault-code-value" id="transferCodeDisplay">&middot;&middot;&middot;</div>
+            <div class="vault-code-actions">
+              <button type="button" id="copyCodeBtn" class="btn btn-primary btn-sm">
+                <svg class="icon icon-sm" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                </svg>
+                <span>Copy Code</span>
+              </button>
+              <button type="button" id="copyLinkBtn" class="btn btn-secondary btn-sm">
+                <svg class="icon icon-sm" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+                  <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+                </svg>
+                <span>Copy Direct Link</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="qr-card">
+            <span class="vault-code-label">Scan to Receive</span>
+            <div class="qr-frame" id="qrContainer"></div>
+            <p class="qr-caption">Opens <span class="mono" id="qrPathHint">/receive?code=...</span></p>
+            <button type="button" id="downloadQrBtn" class="btn btn-secondary btn-sm">
               <svg class="icon icon-sm" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
               </svg>
-              <span>Copy Code</span>
-            </button>
-            <button type="button" id="copyLinkBtn" class="btn btn-secondary btn-sm">
-              <svg class="icon icon-sm" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
-                <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
-              </svg>
-              <span>Copy Direct Link</span>
+              <span>Save QR SVG</span>
             </button>
           </div>
         </div>
 
-        <div class="banner">
+        <div class="banner" style="max-width:820px; width:100%;">
           <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
           </svg>
-          <span id="transferSummaryNote">This transfer and all attached files will automatically self-destruct in <strong>24 hours</strong>.</span>
+          <span>This transfer and all attached files will automatically self-destruct in <strong>24 hours</strong>.</span>
         </div>
 
         <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
-          <a href="/send.html" class="btn btn-secondary">Send Another Transfer</a>
-          <a id="openReceiveLink" href="/receive.html" class="btn btn-ghost">Preview Receive Page</a>
+          <a href="/send" class="btn btn-secondary">Send Another Transfer</a>
+          <a id="openReceiveLink" href="/receive" class="btn btn-ghost">Open Receive Page</a>
         </div>
       </section>
 
@@ -202,14 +238,23 @@
   </footer>
 
   <script src="theme.js?v=3"></script>
+  <script src="qrcode.js?v=1"></script>
   <script>
     const MAX_BYTES = 100 * 1024 * 1024;
+    const CUSTOM_CODE_RE = /^[a-z0-9][a-z0-9_-]{2,23}$/;
     let selectedFiles = [];
+    let thumbUrls = [];
     let activeXhr = null;
     let generatedCode = '';
+    let generatedQrSvg = '';
+    let codeCheckTimer = null;
 
     const messageEl       = document.getElementById('message');
     const charCountEl     = document.getElementById('charCount');
+    const customCodeInput = document.getElementById('customCode');
+    const codeCheckPill   = document.getElementById('codeCheckPill');
+    const customCodeHint  = document.getElementById('customCodeHint');
+
     const fileInput       = document.getElementById('file');
     const fileUploadArea  = document.getElementById('fileUploadArea');
     const fileDropLabel   = document.getElementById('fileDropLabel');
@@ -236,6 +281,9 @@
     const copyCodeBtn     = document.getElementById('copyCodeBtn');
     const copyLinkBtn     = document.getElementById('copyLinkBtn');
     const openReceiveLink = document.getElementById('openReceiveLink');
+    const qrContainer     = document.getElementById('qrContainer');
+    const qrPathHint      = document.getElementById('qrPathHint');
+    const downloadQrBtn   = document.getElementById('downloadQrBtn');
 
     function formatBytes(bytes) {
       if (bytes < 1024) return `${bytes} B`;
@@ -257,6 +305,51 @@
       charCountEl.textContent = `${len} char${len === 1 ? '' : 's'} · optional`;
     });
 
+    // ── Custom Code Live Check ──
+    function setCodePill(state, text) {
+      codeCheckPill.classList.remove('is-ok', 'is-taken');
+      if (state === 'ok') codeCheckPill.classList.add('is-ok');
+      if (state === 'taken') codeCheckPill.classList.add('is-taken');
+      codeCheckPill.textContent = text;
+    }
+
+    customCodeInput.addEventListener('input', () => {
+      const raw = customCodeInput.value.toLowerCase().replace(/[^a-z0-9_-]/g, '');
+      if (customCodeInput.value !== raw) customCodeInput.value = raw;
+      hideError();
+
+      clearTimeout(codeCheckTimer);
+      if (!raw) {
+        setCodePill('', 'Auto 3-char if blank');
+        customCodeHint.textContent = '3–24 characters: a-z, 0-9, hyphen (-) or underscore (_).';
+        return;
+      }
+
+      if (!CUSTOM_CODE_RE.test(raw)) {
+        setCodePill('taken', 'Invalid format');
+        customCodeHint.textContent = 'Start with a-z or 0-9 and use at least 3 characters.';
+        return;
+      }
+
+      setCodePill('', 'Checking...');
+      codeCheckTimer = setTimeout(async () => {
+        try {
+          const res = await fetch(`/api/check-code/${encodeURIComponent(raw)}`);
+          const data = await res.json();
+          if (customCodeInput.value !== raw) return;
+          if (data.available) {
+            setCodePill('ok', 'Available');
+            customCodeHint.textContent = `Recipients can open /receive?code=${raw}`;
+          } else {
+            setCodePill('taken', 'Already taken');
+            customCodeHint.textContent = data.reason || 'Choose a different custom code.';
+          }
+        } catch (_) {
+          setCodePill('', 'Ready');
+        }
+      }, 280);
+    });
+
     function addFiles(files) {
       hideError();
       Array.from(files).forEach((nf) => {
@@ -267,6 +360,8 @@
     }
 
     function renderFiles() {
+      thumbUrls.forEach((u) => URL.revokeObjectURL(u));
+      thumbUrls = [];
       fileListEl.innerHTML = '';
       let totalSize = 0;
 
@@ -279,9 +374,20 @@
         const main = document.createElement('div');
         main.className = 'file-row-main';
 
-        const iconWrap = document.createElement('span');
-        iconWrap.className = 'file-row-icon';
-        iconWrap.innerHTML = '<svg class="icon icon-sm" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>';
+        if (file.type && file.type.startsWith('image/')) {
+          const thumbUrl = URL.createObjectURL(file);
+          thumbUrls.push(thumbUrl);
+          const img = document.createElement('img');
+          img.className = 'file-row-thumb';
+          img.src = thumbUrl;
+          img.alt = file.name;
+          main.appendChild(img);
+        } else {
+          const iconWrap = document.createElement('span');
+          iconWrap.className = 'file-row-icon';
+          iconWrap.innerHTML = '<svg class="icon icon-sm" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>';
+          main.appendChild(iconWrap);
+        }
 
         const info = document.createElement('div');
         info.className = 'file-row-info';
@@ -293,11 +399,10 @@
 
         const sizeEl = document.createElement('div');
         sizeEl.className = 'file-row-size';
-        sizeEl.textContent = formatBytes(file.size);
+        sizeEl.textContent = `${formatBytes(file.size)}${file.type ? ' · ' + file.type : ''}`;
 
         info.appendChild(nameEl);
         info.appendChild(sizeEl);
-        main.appendChild(iconWrap);
         main.appendChild(info);
 
         const removeBtn = document.createElement('button');
@@ -373,10 +478,17 @@
       hideError();
 
       const msg = messageEl.value;
+      const customCode = customCodeInput.value.trim().toLowerCase();
       const totalSize = selectedFiles.reduce((acc, f) => acc + f.size, 0);
 
       if (!msg.trim() && selectedFiles.length === 0) {
         showError('Enter a message or attach at least one file before generating a code.');
+        return;
+      }
+
+      if (customCode && !CUSTOM_CODE_RE.test(customCode)) {
+        showError('Custom code must be 3–24 characters (a-z, 0-9, -, _) and start with a letter or number.');
+        customCodeInput.focus();
         return;
       }
 
@@ -387,6 +499,7 @@
 
       const formData = new FormData();
       if (msg) formData.append('message', msg);
+      if (customCode) formData.append('customCode', customCode);
       selectedFiles.forEach((f) => formData.append('files', f));
 
       submitBtn.disabled = true;
@@ -417,6 +530,7 @@
           try {
             const data = JSON.parse(xhr.responseText);
             generatedCode = data.transferCode;
+            const receiveUrl = `${window.location.origin}/receive?code=${encodeURIComponent(generatedCode)}`;
             progressBar.style.width = '100%';
             uploadPercent.textContent = '100%';
 
@@ -424,8 +538,21 @@
               composeHeader.classList.add('hidden');
               sendForm.classList.add('hidden');
               resultArea.classList.remove('hidden');
+
               codeDisplay.textContent = generatedCode;
-              openReceiveLink.href = `/receive.html?code=${encodeURIComponent(generatedCode)}`;
+              codeDisplay.style.letterSpacing = generatedCode.length > 6 ? '0.12em' : '0.35em';
+              codeDisplay.style.fontSize = generatedCode.length > 10 ? 'clamp(1.6rem, 4vw, 2.3rem)' : '';
+
+              openReceiveLink.href = `/receive?code=${encodeURIComponent(generatedCode)}`;
+              qrPathHint.textContent = `/receive?code=${generatedCode}`;
+
+              try {
+                generatedQrSvg = renderQrSvg(receiveUrl, 180);
+                qrContainer.innerHTML = generatedQrSvg;
+              } catch (_) {
+                qrContainer.textContent = 'QR unavailable';
+              }
+
               activeXhr = null;
             }, 200);
           } catch (_) {
@@ -437,6 +564,10 @@
           try {
             const err = JSON.parse(xhr.responseText);
             showError(err.detail || 'Failed to create transfer.');
+            if (xhr.status === 409) {
+              setCodePill('taken', 'Already taken');
+              customCodeInput.focus();
+            }
           } catch (_) {
             showError(`Upload failed (HTTP ${xhr.status}).`);
           }
@@ -463,13 +594,27 @@
 
     copyLinkBtn.addEventListener('click', async () => {
       if (!generatedCode) return;
-      const url = `${window.location.origin}/receive.html?code=${encodeURIComponent(generatedCode)}`;
+      const url = `${window.location.origin}/receive?code=${encodeURIComponent(generatedCode)}`;
       try {
         await copyText(url);
         showToast('Direct receive link copied');
       } catch (_) {
         showToast('Unable to copy link', 'error');
       }
+    });
+
+    downloadQrBtn.addEventListener('click', () => {
+      if (!generatedQrSvg || !generatedCode) return;
+      const blob = new Blob([generatedQrSvg], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `transfer-${generatedCode}-qr.svg`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('QR code saved');
     });
   </script>
 </body>

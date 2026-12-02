@@ -6,7 +6,7 @@
   <title>SecureTransfer — Temporary Chat</title>
   <meta name="description" content="Join or create a temporary, self-destructing secure chat room. Expired and wiped after 24 hours.">
   <script>(function(){try{var t=localStorage.getItem('st-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
-  <link rel="stylesheet" href="style.css?v=4">
+  <link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
 
@@ -25,9 +25,9 @@
 
       <nav class="nav-links" aria-label="Main navigation">
         <a href="/">Home</a>
-        <a href="/send.html">Send</a>
-        <a href="/receive.html">Receive</a>
-        <a href="/chat.html" class="active">Chat</a>
+        <a href="/send">Send</a>
+        <a href="/receive">Receive</a>
+        <a href="/chat" class="active">Chat</a>
       </nav>
 
       <div class="nav-actions">
@@ -44,9 +44,9 @@
 
     <nav class="mobile-menu" id="mobileMenu" aria-label="Mobile navigation">
       <a href="/">Home</a>
-      <a href="/send.html">Send Transfer</a>
-      <a href="/receive.html">Receive Transfer</a>
-      <a href="/chat.html" class="active">Temporary Chat</a>
+      <a href="/send">Send Transfer</a>
+      <a href="/receive">Receive Transfer</a>
+      <a href="/chat" class="active">Temporary Chat</a>
     </nav>
   </header>
 
@@ -385,7 +385,7 @@
 
     copyInviteBtn.addEventListener('click', async () => {
       if (!currentRoom) return;
-      const shareUrl = `${window.location.origin}/chat.html?code=${encodeURIComponent(currentRoom)}`;
+      const shareUrl = `${window.location.origin}/chat?code=${encodeURIComponent(currentRoom)}`;
       try {
         await copyText(shareUrl);
         showToast('Invite link copied to clipboard');
